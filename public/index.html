@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Menu AR — Ajoutez vos plats en 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --white: #ffffff;
+    --dark: #1a1a1a;
+    --accent: #ff5c35;
+    --accent2: #ffb347;
+    --muted: #888;
+    --border: #e5e2dc;
+    --success: #00b87a;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .logo span { color: var(--dark); }
+
+  /* MAIN */
+  .main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px 16px;
+  }
+
+  /* STEPS */
+  .step-indicator {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    background: var(--border);
+    color: var(--muted);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .step-dot.active { background: var(--accent); color: white; }
+  .step-dot.done { background: var(--success); color: white; }
+  .step-line { flex: 1; height: 2px; background: var(--border); border-radius: 99px; }
+  .step-line.done { background: var(--success); }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 28px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .card.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .card-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* INPUTS */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  /* PHOTO UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: #fff8f6; }
+  .upload-zone.has-file { border-color: var(--success); background: #f0fff8; }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .upload-sub { font-size: 13px; color: var(--muted); }
+
+  #photoPreview {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 16px;
+    display: none;
+  }
+
+  /* BOUTONS */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #e04a25; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--dark);
+    margin-top: 10px;
+  }
+  .btn-secondary:hover { border-color: var(--dark); }
+
+  /* CONSEILS PHOTO */
+  .tips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tip {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 18px; flex-shrink: 0; }
+  .tip-text { color: var(--muted); line-height: 1.4; }
+
+  /* PROGRESS */
+  .progress-card {
+    background: var(--dark);
+    color: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .progress-card.active { display: block; }
+
+  .progress-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    transition: color 0.3s;
+  }
+  .progress-step:last-child { border-bottom: none; }
+  .progress-step.active { color: white; }
+  .progress-step.done { color: var(--success); }
+
+  .step-status {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .progress-step.active .step-status { background: var(--accent); animation: pulse 1.5s ease-in-out infinite; }
+  .progress-step.done .step-status { background: var(--success); }
+
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  .progress-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  /* RÉSULTAT */
+  .result-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 2px solid var(--success);
+    padding: 28px;
+    display: none;
+  }
+  .result-card.active { display: block; animation: fadeIn 0.4s ease; }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f0fff8;
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .result-action {
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: var(--dark);
+    display: block;
+  }
+  .result-action:hover { border-color: var(--accent); color: var(--accent); }
+  .result-action-icon { font-size: 24px; margin-bottom: 4px; }
+  .result-action-label { font-size: 12px; font-weight: 500; }
+
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin-top: 16px;
+    display: none;
+  }
+  .code-toggle {
+    font-size: 13px;
+    color: var(--accent);
+    cursor: pointer;
+    margin-top: 12px;
+    display: inline-block;
+  }
+
+  /* 3D VIEWER PREVIEW */
+  .viewer-preview {
+    width: 100%;
+    height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+
+  /* GALLERY */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .gallery-item {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .gallery-thumb {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .gallery-name { font-weight: 500; }
+  .gallery-date { color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Menu<span>AR</span></div>
+  <span style="color:var(--muted);font-size:13px">— Vos plats en réalité augmentée</span>
+</div>
+
+<div class="main">
+
+  <!-- Indicateur d'étapes -->
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot" id="dot4">✓</div>
+  </div>
+
+  <!-- ÉTAPE 1 : Nom du plat -->
+  <div class="card active" id="step1">
+    <div class="card-title">Comment s'appelle votre plat ?</div>
+    <div class="card-sub">Entrez le nom exact tel qu'il apparaît sur votre menu.</div>
+    <label for="platName">Nom du plat</label>
+    <input type="text" id="platName" placeholder="Ex : Soupe de légumes verts, Magret de canard..." />
+    <button class="btn btn-primary" onclick="goStep2()">Continuer →</button>
+  </div>
+
+  <!-- ÉTAPE 2 : Photo -->
+  <div class="card" id="step2">
+    <div class="card-title">Prenez une photo du plat</div>
+    <div class="card-sub">Une bonne photo donne un excellent modèle 3D. Suivez ces conseils :</div>
+
+    <div class="tips">
+      <div class="tip">
+        <div class="tip-icon">☀️</div>
+        <div class="tip-text">Lumière naturelle, pas de flash direct</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">📐</div>
+        <div class="tip-text">Vue légèrement de dessus (45°)</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🍽️</div>
+        <div class="tip-text">Fond neutre, assiette seule</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔍</div>
+        <div class="tip-text">Image nette, pas floue</div>
+      </div>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(this)">
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Appuyez pour choisir une photo</div>
+      <div class="upload-sub">JPG, PNG — max 10 Mo</div>
+    </div>
+    <img id="photoPreview" alt="Aperçu" />
+
+    <div style="margin-top:20px">
+      <button class="btn btn-primary" id="generateBtn" onclick="startGeneration()" disabled>
+        ✨ Créer le modèle 3D
+      </button>
+      <button class="btn btn-secondary" onclick="goStep1()">← Retour</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 : Génération en cours -->
+  <div class="progress-card" id="step3">
+    <div class="progress-title">Création de votre modèle 3D...</div>
+
+    <div class="progress-step" id="ps1">
+      <div class="step-status">📸</div>
+      <div>Analyse de la photo</div>
+    </div>
+    <div class="progress-step" id="ps2">
+      <div class="step-status">🎨</div>
+      <div>Génération 3D par l'IA (Meshy)</div>
+    </div>
+    <div class="progress-step" id="ps3">
+      <div class="step-status">☁️</div>
+      <div>Envoi sur Cloudflare</div>
+    </div>
+    <div class="progress-step" id="ps4">
+      <div class="step-status">🍎</div>
+      <div>Conversion iPhone (USDZ)</div>
+    </div>
+    <div class="progress-step" id="ps5">
+      <div class="step-status">✅</div>
+      <div>Finalisation</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.4)" id="progressMsg">
+      Démarrage...
+    </div>
+  </div>
+
+  <!-- ÉTAPE 4 : Résultat -->
+  <div class="result-card" id="step4">
+    <div class="result-badge">✅ Modèle prêt !</div>
+    <div class="result-title" id="resultTitle">Votre plat est en 3D !</div>
+
+    <!-- Viewer 3D intégré -->
+    <div class="viewer-preview" id="viewerContainer"></div>
+
+    <div class="result-actions">
+      <a id="btnGlb" href="#" class="result-action" download>
+        <div class="result-action-icon">📦</div>
+        <div class="result-action-label">Télécharger GLB</div>
+      </a>
+      <a id="btnUsdz" href="#" class="result-action" download>
+        <div class="result-action-icon">🍎</div>
+        <div class="result-action-label">Télécharger USDZ</div>
+      </a>
+    </div>
+
+    <button class="btn btn-primary" onclick="testAR()">
+      📱 Tester en réalité augmentée
+    </button>
+
+    <div class="code-toggle" onclick="toggleCode()">
+      &lt;/&gt; Voir le code à intégrer sur votre site
+    </div>
+    <div class="code-block" id="codeBlock"></div>
+
+    <button class="btn btn-secondary" style="margin-top:16px" onclick="addNewDish()">
+      + Ajouter un autre plat
+    </button>
+  </div>
+
+  <!-- Plats déjà créés -->
+  <div id="gallerySection" style="display:none">
+    <div style="font-size:13px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">
+      Vos plats en AR
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+</div>
+
+<script>
+  let currentPhoto = null;
+  let platName = '';
+  const dishes = [];
+
+  // ─── NAVIGATION ───────────────────────────────────────
+  function goStep1() {
+    setStep(1);
+  }
+
+  function goStep2() {
+    platName = document.getElementById('platName').value.trim();
+    if (!platName) {
+      document.getElementById('platName').focus();
+      document.getElementById('platName').style.borderColor = 'var(--accent)';
+      return;
+    }
+    setStep(2);
+  }
+
+  function setStep(n) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById(`step${n}`).classList.add('active');
+
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById(`dot${i}`);
+      dot.classList.remove('active', 'done');
+      if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
+      else if (i === n) { dot.classList.add('active'); dot.textContent = i; }
+      else { dot.textContent = i === 4 ? '✓' : i; }
+
+      if (i < 4) {
+        const line = document.getElementById(`line${i}`);
+        line.classList.toggle('done', i < n);
+      }
+    }
+  }
+
+  // ─── PHOTO ────────────────────────────────────────────
+  function handlePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    currentPhoto = file;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const preview = document.getElementById('photoPreview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('uploadZone').classList.add('has-file');
+      document.getElementById('uploadZone').querySelector('.upload-title').textContent = file.name;
+      document.getElementById('generateBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ─── GÉNÉRATION ───────────────────────────────────────
+  async function startGeneration() {
+    if (!currentPhoto || !platName) return;
+
+    // Afficher l'étape 3
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById('step3').classList.add('active');
+    updateDots(3);
+
+    // Réinitialiser les étapes
+    ['ps1','ps2','ps3','ps4','ps5'].forEach(id => {
+      document.getElementById(id).className = 'progress-step';
+    });
+
+    const formData = new FormData();
+    formData.append('photo', currentPhoto);
+    formData.append('platName', platName);
+
+    try {
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        body: formData
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              handleProgress(data);
+            } catch(e) {}
+          }
+        }
+      }
+    } catch(err) {
+      handleProgress({ step: 'error', message: err.message });
+    }
+  }
+
+  function handleProgress(data) {
+    document.getElementById('progressMsg').textContent = data.message || '';
+
+    const stepMap = {
+      'meshy_start': { step: 'ps1', pct: 10 },
+      'meshy_task':  { step: 'ps1', pct: 15 },
+      'meshy':       { step: 'ps2', pct: data.progress ? 15 + data.progress * 0.5 : 30 },
+      'meshy_done':  { step: 'ps2', pct: 65, done: 'ps1' },
+      'download':    { step: 'ps2', pct: 68 },
+      'upload_glb':  { step: 'ps3', pct: 75, done: 'ps2' },
+      'glb_ready':   { step: 'ps3', pct: 80, done: 'ps3' },
+      'usdz_start':  { step: 'ps4', pct: 85 },
+      'usdz_ready':  { step: 'ps4', pct: 95, done: 'ps4' },
+      'done':        { step: 'ps5', pct: 100, done: 'ps5' }
+    };
+
+    const m = stepMap[data.step];
+    if (m) {
+      setProgressStep(m.step, 'active');
+      if (m.done) setProgressStep(m.done, 'done');
+      document.getElementById('progressBar').style.width = m.pct + '%';
+    }
+
+    if (data.step === 'done' && data.result) {
+      setTimeout(() => showResult(data.result), 800);
+    }
+
+    if (data.step === 'error') {
+      document.getElementById('progressMsg').textContent = data.message;
+      document.getElementById('progressMsg').style.color = '#ff5c35';
+    }
+  }
+
+  function setProgressStep(id, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('active', 'done');
+    el.classList.add(cls);
+  }
+
+  // ─── RÉSULTAT ─────────────────────────────────────────
+  function showResult(result) {
+    document.getElementById('step3').classList.remove('active');
+    document.getElementById('step4').classList.add('active');
+    updateDots(4);
+
+    document.getElementById('resultTitle').textContent = `"${result.platName}" est prêt !`;
+    document.getElementById('btnGlb').href = result.glbUrl;
+    document.getElementById('btnUsdz').href = result.usdzUrl;
+    document.getElementById('codeBlock').textContent = result.modelViewerCode;
+
+    // Afficher le viewer 3D
+    const container = document.getElementById('viewerContainer');
+    container.innerHTML = `
+      <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"><\/script>
+      <model-viewer
+        src="${result.glbUrl}"
+        ios-src="${result.usdzUrl}"
+        alt="${result.platName}"
+        ar
+        ar-modes="scene-viewer quick-look webxr"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1"
+        environment-image="neutral"
+        exposure="1"
+        style="width:100%;height:300px;">
+      </model-viewer>`;
+
+    // Ajouter à la galerie
+    dishes.push(result);
+    updateGallery();
+
+    // Stocker pour test AR
+    window.lastResult = result;
+  }
+
+  function testAR() {
+    if (!window.lastResult) return;
+    const viewer = document.querySelector('model-viewer');
+    if (viewer) viewer.activateAR();
+  }
+
+  function toggleCode() {
+    const block = document.getElementById('codeBlock');
+    block.style.display = block.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function addNewDish() {
+    currentPhoto = null;
+    document.getElementById('platName').value = '';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('uploadZone').classList.remove('has-file');
+    document.getElementById('uploadZone').querySelector('.upload-title').textContent = 'Appuyez pour choisir une photo';
+    document.getElementById('generateBtn').disabled = true;
+    document.getElementById('photoInput').value = '';
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('step4').classList.remove('active');
+    goStep1();
+  }
+
+  // ─── GALERIE ──────────────────────────────────────────
+  function updateGallery() {
+    const section = document.getElementById('gallerySection');
+    const gallery = document.getElementById('gallery');
+    section.style.display = 'block';
+
+    gallery.innerHTML = dishes.map(d => `
+      <div class="gallery-item">
+        <div class="gallery-thumb">🍽️</div>
+        <div>
+          <div class="gallery-name">${d.platName}</div>
+          <div class="gallery-date">Modèle 3D prêt</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function updateDots(n) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById(`dot${i}`);
+      dot.classList.remove('active','done');
+      if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
+      else if (i === n) { dot.classList.add('active'); dot.textContent = i === 4 ? '✓' : i; }
+    }
+  }
+</script>
+
+</body>
+</html>

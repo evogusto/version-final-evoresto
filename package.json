@@ -1,0 +1,28 @@
+{
+  "name": "restaurant-ar-saas",
+  "version": "1.0.0",
+  "description": "SaaS de visualisation 3D AR pour restaurants",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.0",
+    "form-data": "^4.0.0",
+    "multer": "^1.4.5",
+    "gltf-pipeline": "^4.1.0",
+    "sharp": "^0.33.0",
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "draco3d": "^1.5.6",
+    "dotenv": "^16.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}

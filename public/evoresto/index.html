@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>EvoResto</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f7f4;
+  --s1:#ffffff;
+  --s2:#f2f0ec;
+  --bd:#e8e4de;
+  --tx:#1a1a1a;
+  --mu:#888;
+  --gd:#b8925a;
+  --gd2:#d4ac72;
+  --gd-light:#fdf6ec;
+  --ok:#3d9e6a;
+  --er:#d94f3d;
+  --wa:#d97706;
+  --sb-w:220px;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;overflow:hidden;font-size:14px}
+
+/* ── OVERLAY MOBILE (ferme sidebar) */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:49}
+.sb-overlay.on{display:block}
+
+/* ── SIDEBAR */
+.sb{
+  width:var(--sb-w);
+  background:var(--s1);
+  border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;
+  height:100vh;flex-shrink:0;
+  transition:transform .25s ease,width .25s ease;
+  position:relative;z-index:50;
+}
+.sb.collapsed{width:0;transform:translateX(-100%);border:none}
+
+/* Toggle sidebar - bouton très visible */
+.sb-toggle{
+  position:fixed;
+  top:14px;left:14px;
+  z-index:60;
+  width:38px;height:38px;
+  background:var(--gd);
+  border:none;border-radius:10px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 12px rgba(184,146,90,.4);
+  transition:all .2s;
+  font-size:16px;
+}
+.sb-toggle:hover{background:var(--gd2);transform:scale(1.05)}
+
+.sb-logo{
+  padding:18px 16px 12px 20px;
+  border-bottom:1px solid var(--bd);
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:900;
+  color:var(--gd);
+  white-space:nowrap;overflow:hidden;
+}
+.sb-info{padding:10px 16px;border-bottom:1px solid var(--bd)}
+.sb-nom{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.sb-offre{font-size:11px;color:var(--mu);margin-top:2px}
+.sb-nav{padding:8px 8px;flex:1;overflow-y:auto}
+.nl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin:12px 0 4px;white-space:nowrap}
+.nb{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px;border-radius:8px;
+  cursor:pointer;font-size:13px;color:var(--mu);
+  transition:all .15s;margin-bottom:2px;
+  border:none;background:none;width:100%;text-align:left;
+  font-family:'DM Sans',sans-serif;white-space:nowrap;
+}
+.nb:hover{background:var(--s2);color:var(--tx)}
+.nb.on{background:var(--gd-light);color:var(--gd);font-weight:500}
+.sb-bot{padding:12px}
+.cr-card{background:var(--gd-light);border:1px solid rgba(184,146,90,.2);border-radius:9px;padding:11px}
+.cr-lbl{font-size:11px;color:var(--mu);margin-bottom:5px}
+.cr-bar{height:3px;background:rgba(184,146,90,.15);border-radius:99px;margin-bottom:5px;overflow:hidden}
+.cr-fill{height:100%;background:linear-gradient(90deg,var(--gd),var(--gd2));border-radius:99px;transition:width .4s}
+.cr-val{font-size:11px;color:var(--mu)}
+.cr-val b{color:var(--gd)}
+
+/* ── MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tb{
+  padding:12px 16px 12px 62px;
+  border-bottom:1px solid var(--bd);
+  background:var(--s1);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+  gap:8px;
+}
+.tb-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--tx);white-space:nowrap}
+.tb-acts{display:flex;gap:6px;flex-shrink:0}
+.btn{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;border:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-gd{background:var(--gd);color:#fff}
+.btn-gd:hover{background:var(--gd2)}
+.btn-out{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn-out:hover{border-color:var(--gd);color:var(--gd)}
+.btn-red{background:transparent;color:var(--er);border:1px solid rgba(217,79,61,.2);font-size:11px;padding:5px 9px}
+.btn-red:hover{background:rgba(217,79,61,.06)}
+.ct{flex:1;overflow:hidden;display:flex}
+
+/* ── PAGES */
+.pg{flex:1;overflow-y:auto;padding:16px;display:none;flex-direction:column;gap:14px}
+.pg.on{display:flex}
+
+/* ── STATS */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:600px){.sg{grid-template-columns:repeat(4,1fr)}}
+.sc{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.sl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.sv{font-size:22px;font-weight:700;color:var(--tx)}
+.ss{font-size:11px;color:var(--mu);margin-top:2px}
+
+/* ── PLATS GRID */
+.pg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:500px){.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.pc{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;transition:all .15s}
+.pc:hover{border-color:var(--gd);box-shadow:0 2px 12px rgba(184,146,90,.1)}
+.pt{height:95px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;overflow:hidden}
+.pt img{width:100%;height:100%;object-fit:cover}
+.pbg{position:absolute;top:5px;right:5px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500}
+.b-ok{background:rgba(61,158,106,.12);color:var(--ok)}
+.b-pr{background:rgba(217,119,6,.12);color:var(--wa)}
+.b-er{background:rgba(217,79,61,.12);color:var(--er)}
+.pi{padding:10px}
+.pn{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;color:var(--tx)}
+.pp{font-size:11px;color:var(--mu);margin-bottom:7px}
+.pa{display:flex;gap:4px}
+.pb{flex:1;padding:5px;border-radius:5px;font-size:10px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu);font-family:'DM Sans',sans-serif;transition:all .15s}
+.pb:hover{color:var(--tx);border-color:var(--gd)}
+.pb.d:hover{color:var(--er);border-color:rgba(217,79,61,.3)}
+.ac{background:var(--s1);border:2px dashed var(--bd);border-radius:10px;height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .15s}
+.ac:hover{border-color:var(--gd);background:var(--gd-light)}
+
+/* ── CHAT */
+.chat-pg{flex:1;display:none;flex-direction:column;overflow:hidden}
+.chat-pg.on{display:flex}
+.ch{padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--s1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ch-t{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--tx)}
+.ch-tok{font-size:11px;color:var(--mu);display:flex;align-items:center;gap:6px}
+.tb2{width:60px;height:3px;background:var(--bd);border-radius:99px;overflow:hidden}
+.tf2{height:100%;background:var(--gd);border-radius:99px;transition:width .3s}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msgs::-webkit-scrollbar{width:3px}
+.msgs::-webkit-scrollbar-thumb{background:var(--bd);border-radius:99px}
+
+/* Bulles */
+.m{animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.m-ai{align-self:flex-start;max-width:88%}
+.m-u{align-self:flex-end;max-width:80%;position:relative}
+.aln{font-size:10px;color:var(--mu);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.bbl{padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.65}
+.bbl-ai{background:var(--s1);border:1px solid var(--bd);border-radius:3px 14px 14px 14px;color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.bbl-u{background:var(--gd);color:#fff;border-radius:14px 3px 14px 14px}
+.bbl strong{font-weight:600}
+.edit-btn{position:absolute;bottom:-18px;right:0;font-size:10px;color:var(--mu);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;padding:2px 6px;border-radius:4px}
+.edit-btn:hover{color:var(--gd)}
+
+/* Suggestions */
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sq{
+  padding:6px 12px;
+  background:var(--s1);
+  border:1.5px solid var(--bd);
+  border-radius:99px;
+  font-size:12px;cursor:pointer;
+  color:var(--tx);font-family:'DM Sans',sans-serif;
+  transition:all .15s;user-select:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.sq:hover{border-color:var(--gd);color:var(--gd);background:var(--gd-light)}
+
+/* Typing */
+.typing-ind{display:flex;gap:4px;padding:6px 0}
+.typing-ind span{width:5px;height:5px;background:var(--mu);border-radius:50%;animation:bo .8s infinite}
+.typing-ind span:nth-child(2){animation-delay:.15s}
+.typing-ind span:nth-child(3){animation-delay:.3s}
+@keyframes bo{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* Formulaire plat */
+.pf{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-top:8px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.pf-t{font-size:12px;font-weight:600;color:var(--gd);margin-bottom:10px}
+.pf-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.pf-f{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:8px 10px}
+.pf-l{font-size:10px;color:var(--mu);text-transform:uppercase;margin-bottom:3px}
+.pf-i{width:100%;background:transparent;border:none;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+.pf-i::placeholder{color:var(--mu);font-size:12px}
+textarea.pf-i{min-height:44px;resize:none;line-height:1.4}
+.pf-iz{border:1.5px dashed var(--bd);border-radius:7px;padding:10px;text-align:center;cursor:pointer;position:relative;margin-bottom:7px;transition:all .15s}
+.pf-iz:hover{border-color:var(--gd);background:var(--gd-light)}
+.pf-iz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pf-img{width:100%;max-height:80px;object-fit:cover;border-radius:5px;display:none;margin-bottom:6px}
+.pf-btns{display:flex;gap:6px;flex-wrap:wrap}
+.pf-add{flex:1;padding:8px;background:var(--gd);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;min-width:120px}
+.pf-skip{padding:8px 12px;background:transparent;color:var(--mu);border:1px solid var(--bd);border-radius:7px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Photos form */
+.phf{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-top:8px}
+.ph-items{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.ph-item{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:8px}
+.ph-th{width:60px;height:60px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.ph-th img{width:100%;height:100%;object-fit:cover}
+.ph-d{flex:1}
+.ph-di{width:100%;background:transparent;border:none;border-bottom:1px solid var(--bd);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;padding:3px 0}
+.ph-di::placeholder{color:var(--mu)}
+.ph-rm{background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;flex-shrink:0;padding:2px 5px}
+.ph-add{border:1.5px dashed var(--bd);border-radius:7px;padding:9px;text-align:center;cursor:pointer;position:relative;font-size:12px;color:var(--mu);transition:all .15s}
+.ph-add:hover{border-color:var(--gd);background:var(--gd-light)}
+.ph-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* Lien site */
+.site-lk{background:var(--gd-light);border:1px solid rgba(184,146,90,.25);border-radius:10px;padding:12px;margin-top:7px;cursor:pointer}
+.site-lk-l{font-size:11px;color:var(--mu);margin-bottom:4px}
+.site-lk-u{font-size:13px;color:var(--gd);font-weight:600;text-decoration:underline}
+
+/* Zone saisie */
+.ci-area{padding:10px 12px;border-top:1px solid var(--bd);background:var(--s1);flex-shrink:0}
+.att-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.att-img{width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid var(--bd)}
+.ci-row{display:flex;gap:6px;align-items:flex-end}
+.ci-wrap{flex:1;background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;display:flex;align-items:flex-end;padding:3px 3px 3px 11px;transition:border-color .15s}
+.ci-wrap:focus-within{border-color:var(--gd)}
+textarea.ci{flex:1;background:transparent;border:none;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:none;line-height:1.5;padding:7px 0;max-height:75px;min-height:32px}
+textarea.ci::placeholder{color:var(--mu)}
+.att-btn{width:28px;height:28px;border:none;background:transparent;cursor:pointer;color:var(--mu);font-size:15px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.att-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.send{width:32px;height:32px;background:var(--gd);border:none;border-radius:7px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;color:#fff}
+.send:hover{background:var(--gd2)}
+.send:disabled{opacity:.3;cursor:not-allowed}
+
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:100}
+@media(min-width:600px){.mo{align-items:center}}
+.mo.on{display:flex}
+.md{background:var(--s1);border-radius:16px 16px 0 0;width:100%;max-width:500px;padding:22px;max-height:90vh;overflow-y:auto}
+@media(min-width:600px){.md{border-radius:16px}}
+.md-t{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:4px;color:var(--tx)}
+.md-s{font-size:12px;color:var(--mu);margin-bottom:16px}
+.mf{width:100%;padding:10px 12px;background:var(--bg);border:1.5px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .15s;margin-bottom:8px}
+.mf:focus{border-color:var(--gd)}
+.mf::placeholder{color:var(--mu)}
+.uz{border:2px dashed var(--bd);border-radius:8px;padding:16px;text-align:center;cursor:pointer;position:relative;margin-bottom:8px;transition:all .15s}
+.uz:hover{border-color:var(--gd);background:var(--gd-light)}
+.uz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#pvi{width:100%;max-height:110px;object-fit:cover;border-radius:7px;display:none;margin-bottom:7px}
+.bf{width:100%;padding:11px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+
+/* Gen overlay */
+.go{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200}
+.go.on{display:flex}
+.gc{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:32px;text-align:center;max-width:320px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.sp{width:36px;height:36px;border:2px solid rgba(184,146,90,.2);border-top-color:var(--gd);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gc h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:5px;color:var(--tx)}
+.gc p{font-size:12px;color:var(--mu);margin-bottom:12px}
+.gp{height:3px;background:var(--bd);border-radius:99px;overflow:hidden}
+.gf{height:100%;background:linear-gradient(90deg,var(--gd),var(--gd2));border-radius:99px;transition:width 1.5s ease}
+
+/* Confirm */
+.confirm-ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:300}
+.confirm-ov.on{display:flex}
+.confirm-box{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:24px;max-width:320px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.confirm-box h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:8px;color:var(--tx)}
+.confirm-box p{font-size:13px;color:var(--mu);margin-bottom:20px;line-height:1.5}
+.confirm-btns{display:flex;gap:8px}
+.confirm-btns button{flex:1;padding:10px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:none}
+
+/* Toast */
+.toast{position:fixed;bottom:16px;right:16px;background:var(--tx);color:#fff;border-radius:9px;padding:10px 16px;font-size:13px;z-index:999;transform:translateX(120%);transition:transform .3s;max-width:260px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.toast.on{transform:translateX(0)}
+
+/* Settings */
+.sett-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:18px;max-width:460px}
+
+/* MOBILE : sidebar s'affiche par-dessus */
+@media(max-width:700px){
+  .sb{
+    position:fixed;left:0;top:0;bottom:0;
+    transform:translateX(-100%);
+    box-shadow:4px 0 24px rgba(0,0,0,.12);
+  }
+  .sb.open{transform:translateX(0)}
+  .sb.collapsed{transform:translateX(-100%);width:var(--sb-w)}
+  .main{width:100%}
+  .tb{padding-left:58px}
+}
+
+/* DESKTOP : sidebar intégrée */
+@media(min-width:701px){
+  .sb-overlay{display:none!important}
+  .sb{transform:none!important}
+  .sb.collapsed{width:0;transform:translateX(-100%);overflow:hidden}
+  .sb-toggle{position:fixed;top:12px;left:12px}
+}
+</style></style>
+</head>
+<body>
+
+<!-- Overlay mobile -->
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSB()"></div>
+
+<!-- Bouton toggle sidebar -->
+<button class="sb-toggle" id="sbToggle" onclick="toggleSB()" title="Ouvrir/fermer le menu">☰</button>
+
+<nav class="sb" id="sb">
+  <div class="sb-logo">EvoResto</div>
+  <div class="sb-info">
+    <div class="sb-nom" id="sbNom">Mon restaurant</div>
+    <div class="sb-offre" id="sbOffre">Complet — 149.99€/mois</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nl">Menu AR</div>
+    <button class="nb on" onclick="navClick(()=>goP('plats'))"><span>🍽️</span> Mes plats 3D</button>
+    <button class="nb" onclick="navClick(()=>goP('qr'))"><span>📱</span> QR Codes</button>
+    <div class="nl">Site vitrine</div>
+    <button class="nb" onclick="navClick(()=>goChat())"><span>✦</span> IA — Créer / Modifier</button>
+    <button class="nb" onclick="navClick(()=>voirSite())"><span>👁️</span> Voir mon site</button>
+    <div class="nl">Compte</div>
+    <button class="nb" onclick="navClick(()=>goP('settings'))"><span>⚙️</span> Paramètres</button>
+  </div>
+  <div class="sb-bot">
+    <div class="cr-card">
+      <div class="cr-lbl">Crédits IA ce mois</div>
+      <div class="cr-bar"><div class="cr-fill" id="crFill" style="width:0%"></div></div>
+      <div class="cr-val"><b id="crUsed">0</b> / 80 000 tokens</div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="tb">
+    <div class="tb-title" id="tbTitle">Mes plats en 3D</div>
+    <div class="tb-acts" id="tbActs">
+      <button class="btn btn-out" onclick="goChat()">✦ Parler à l'IA</button>
+      <button class="btn btn-gd" onclick="openMo()">+ Ajouter un plat</button>
+    </div>
+  </div>
+
+  <div class="ct">
+    <!-- PLATS -->
+    <div class="pg on" id="pg-plats">
+      <div class="sg">
+        <div class="sc"><div class="sl">Plats 3D</div><div class="sv" id="stP">0</div><div class="ss">modèles créés</div></div>
+        <div class="sc"><div class="sl">Prêts AR</div><div class="sv" id="stR">0</div><div class="ss">disponibles</div></div>
+        <div class="sc"><div class="sl">Site vitrine</div><div class="sv" id="stS">—</div><div class="ss" id="stSS"></div></div>
+        <div class="sc"><div class="sl">Menu</div><div class="sv" id="stM">0</div><div class="ss">plats décrits</div></div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">Vos plats</div>
+        <div class="pg-grid" id="pgGrid"></div>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div class="pg" id="pg-qr">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px">QR Codes</div>
+      <div id="qrGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="chat-pg" id="pg-chat">
+      <div class="ch">
+        <div class="ch-t">✦ IA EvoResto</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="ch-tok">
+            <div class="tb2"><div class="tf2" id="tf2" style="width:0%"></div></div>
+            <span id="tlbl">0/80k</span>
+          </div>
+          <button class="btn btn-red" onclick="confirmReset()" style="font-size:11px;padding:5px 10px">↺ Recommencer</button>
+        </div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="ci-area">
+        <div class="att-row" id="attRow"></div>
+        <div class="ci-row">
+          <div class="ci-wrap">
+            <textarea class="ci" id="ci" placeholder="Tapez votre message..." rows="1" onkeydown="ck(event)" oninput="cr(this)"></textarea>
+            <label class="att-btn">📎<input type="file" accept="image/*" multiple onchange="attPh(this)"></label>
+          </div>
+          <button class="send" id="sendBtn" onclick="doSend()" disabled>→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="pg" id="pg-settings">
+      <div style="background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:18px;max-width:460px">
+        <div style="font-size:13px;font-weight:500;margin-bottom:14px">Informations du restaurant</div>
+        <input class="mf" type="text" id="sN" placeholder="Nom du restaurant">
+        <input class="mf" type="text" id="sA" placeholder="Adresse">
+        <input class="mf" type="tel" id="sT" placeholder="Téléphone">
+        <input class="mf" type="email" id="sE" placeholder="Email">
+        <input class="mf" type="text" id="sH" placeholder="Horaires">
+        <button class="bf btn-gd" onclick="saveSett()" style="margin-top:3px">Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AJOUT PLAT 3D -->
+<div class="mo" id="moPlat">
+  <div class="md">
+    <div class="md-t">Ajouter un plat en 3D</div>
+    <div class="md-s">Photo → IA → modèle 3D automatique</div>
+    <input class="mf" id="mN" type="text" placeholder="Nom du plat *">
+    <input class="mf" id="mPr" type="text" placeholder="Prix (ex: 12.50€)">
+    <input class="mf" id="mD" type="text" placeholder="Description courte">
+    <div class="uz"><input type="file" id="mPh" accept="image/*" onchange="setPh(this)"><div style="font-size:20px;margin-bottom:5px">📷</div><div style="font-size:12px;color:var(--mu)">Cliquez pour choisir une photo</div></div>
+    <img id="pvi">
+    <button class="bf btn-gd" id="btnG" onclick="doGen()" disabled>✨ Créer le modèle 3D</button>
+    <button class="bf" onclick="closeMo()" style="background:transparent;color:var(--mu);border:1px solid var(--bd);margin-top:6px">Annuler</button>
+  </div>
+</div>
+
+<!-- GEN OVERLAY -->
+<div class="go" id="genOv">
+  <div class="gc">
+    <div class="sp"></div>
+    <h3 id="genT">Création en cours...</h3>
+    <p id="genS">Ne fermez pas cette fenêtre</p>
+    <div class="gp"><div class="gf" id="genF" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- CONFIRM RESET -->
+<div class="confirm-ov" id="confirmRst">
+  <div class="confirm-box">
+    <h3>Recommencer à zéro ?</h3>
+    <p>Toute la conversation et les informations du site seront effacées. Vos plats 3D seront conservés.</p>
+    <div class="confirm-btns">
+      <button onclick="doReset()" style="background:var(--er);color:white">Oui, recommencer</button>
+      <button onclick="document.getElementById('confirmRst').classList.remove('on')" style="background:var(--s2);color:var(--tx)">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ ÉTAT GLOBAL ══════════════════════════════════════════════
+const RID = (() => { let i=localStorage.getItem('er_rid'); if(!i){i=Date.now().toString(36);localStorage.setItem('er_rid',i);} return 'r_'+i; })();
+
+let plats    = JSON.parse(localStorage.getItem('er_plats')||'[]');
+let resto    = JSON.parse(localStorage.getItem('er_resto')||'{}');
+let menu     = JSON.parse(localStorage.getItem('er_menu')||'[]');
+let hist     = JSON.parse(localStorage.getItem('er_hist')||'[]');
+let attPhs   = [];
+let tokUsed  = 0;
+let busy     = false;
+let chatInit = false;
+let curFile  = null;
+let pendPh   = [];
+
+const ANTHROPIC_KEY_CHECK = true; // clé configurée côté serveur
+
+// ══ SIDEBAR TOGGLE ══════════════════════════════════════════
+function toggleSB() {
+  const sb = document.getElementById('sb');
+  const overlay = document.getElementById('sbOverlay');
+  const btn = document.getElementById('sbToggle');
+  const isMobile = window.innerWidth <= 700;
+  
+  if(isMobile) {
+    const isOpen = sb.classList.contains('open');
+    sb.classList.toggle('open', !isOpen);
+    overlay.classList.toggle('on', !isOpen);
+    btn.textContent = !isOpen ? '✕' : '☰';
+  } else {
+    const isCollapsed = sb.classList.contains('collapsed');
+    sb.classList.toggle('collapsed', !isCollapsed);
+    btn.textContent = !isCollapsed ? '☰' : '✕';
+    // Ajuster le padding du topbar
+    document.querySelector('.tb').style.paddingLeft = !isCollapsed ? '58px' : '16px';
+  }
+}
+
+// Fermer sidebar en mobile quand on clique un item de nav
+function navClick(fn) {
+  if(window.innerWidth <= 700) {
+    const sb = document.getElementById('sb');
+    const overlay = document.getElementById('sbOverlay');
+    const btn = document.getElementById('sbToggle');
+    sb.classList.remove('open');
+    overlay.classList.remove('on');
+    btn.textContent = '☰';
+  }
+  fn();
+}
+
+// ══ INIT ═════════════════════════════════════════════════════
+function init() {
+  updSB();
+  renderPlats();
+  document.getElementById('sN').value = resto.nom||'';
+  document.getElementById('sA').value = resto.adresse||'';
+  document.getElementById('sT').value = resto.tel||'';
+  document.getElementById('sE').value = resto.email||'';
+  document.getElementById('sH').value = resto.horaires||'';
+  document.getElementById('stM').textContent = menu.length;
+  if(localStorage.getItem('er_site')) {
+    document.getElementById('stS').textContent = '✓';
+    document.getElementById('stSS').textContent = 'en ligne';
+  }
+}
+
+function updSB() {
+  document.getElementById('sbNom').textContent = resto.nom||'Mon restaurant';
+  const o = resto.offre||'complet';
+  const n = {vitrine:'Vitrine','menu-ar':'Menu AR',complet:'Complet'};
+  const p = {vitrine:'59.99€/mois','menu-ar':'109.99€/mois',complet:'149.99€/mois'};
+  document.getElementById('sbOffre').textContent = (n[o]||'Complet')+' — '+(p[o]||'149.99€/mois');
+}
+
+function updTok(v) {
+  tokUsed = v||0;
+  const pct = Math.min((tokUsed/80000)*100,100);
+  document.getElementById('crFill').style.width = pct+'%';
+  document.getElementById('crUsed').textContent = tokUsed.toLocaleString();
+  document.getElementById('tf2').style.width = pct+'%';
+  document.getElementById('tlbl').textContent = Math.round(tokUsed/1000)+'k/80k';
+}
+
+// ══ NAVIGATION ═══════════════════════════════════════════════
+function goP(p) {
+  const t = {plats:'Mes plats en 3D',qr:'QR Codes',settings:'Paramètres'};
+  document.querySelectorAll('.pg,.chat-pg').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  document.querySelector(`[onclick="goP('${p}')"]`)?.classList.add('on');
+  document.getElementById('tbTitle').textContent = t[p]||p;
+  document.getElementById('tbActs').style.display = 'flex';
+}
+
+function goChat() {
+  document.querySelectorAll('.pg,.chat-pg').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-chat').classList.add('on');
+  document.querySelector('[onclick="goChat()"]')?.classList.add('on');
+  document.getElementById('tbTitle').textContent = 'IA EvoResto';
+  document.getElementById('tbActs').style.display = 'none';
+  if(!chatInit) startChat();
+}
+
+function voirSite() {
+  const h = localStorage.getItem('er_site');
+  if(!h){toast('Aucun site — parlez à l\'IA d\'abord !');return;}
+  window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');
+}
+
+// ══ RESET ════════════════════════════════════════════════════
+function confirmReset() { document.getElementById('confirmRst').classList.add('on'); }
+
+function doReset() {
+  document.getElementById('confirmRst').classList.remove('on');
+  // Effacer conversation et infos site mais garder les plats 3D
+  hist = [];
+  resto = {};
+  menu = [];
+  localStorage.removeItem('er_hist');
+  localStorage.removeItem('er_resto');
+  localStorage.removeItem('er_menu');
+  localStorage.removeItem('er_site');
+  // Vider le chat
+  document.getElementById('msgs').innerHTML = '';
+  chatInit = false;
+  updSB();
+  document.getElementById('stM').textContent = '0';
+  document.getElementById('stS').textContent = '—';
+  // Redémarrer le chat
+  startChat();
+  toast('✅ Remis à zéro ! Nouvelle conversation démarrée.');
+}
+
+// ══ PLATS 3D ═════════════════════════════════════════════════
+function renderPlats() {
+  const g = document.getElementById('pgGrid');
+  const ready = plats.filter(p=>p.status==='ready');
+  document.getElementById('stP').textContent = plats.length;
+  document.getElementById('stR').textContent = ready.length;
+
+  // Trouver les infos menu pour chaque plat
+  const getMenuInfo = (name) => {
+    return menu.find(m => {
+      const a=(m.nom||'').toLowerCase().replace(/\s/g,'');
+      const b=(name||'').toLowerCase().replace(/\s/g,'');
+      return a===b||a.includes(b)||b.includes(a);
+    });
+  };
+
+  g.innerHTML = plats.map((p,i)=>{
+    const mi = getMenuInfo(p.name);
+    const desc = p.desc || mi?.description || '';
+    const prix = p.price || mi?.prix || '';
+    const isReady = p.status==='ready';
+    const isProc = p.status==='processing';
+    return `<div class="pc">
+      <div class="pt" style="height:140px">
+        ${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:`<div style="font-size:40px">🍽️</div>`}
+        <div class="pbg b-${isReady?'ok':isProc?'pr':'er'}">${isReady?'✓ 3D':isProc?'⏳ En cours':'✗ Erreur'}</div>
+      </div>
+      <div class="pi">
+        <div class="pn" style="font-size:14px;font-weight:600;margin-bottom:2px">${p.name}</div>
+        ${prix?`<div style="font-size:13px;color:var(--gd);font-weight:600;margin-bottom:4px">${prix}</div>`:''}
+        ${desc?`<div style="font-size:11px;color:var(--mu);line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${desc}</div>`:''}
+        <div class="pa" style="flex-direction:column;gap:6px">
+          ${isReady?`
+            <button onclick="openAR(${i})" style="width:100%;padding:9px;background:var(--gd);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.3px">
+              📱 Voir en réalité augmentée
+            </button>
+          `:''}
+          ${isProc?`<div style="text-align:center;font-size:11px;color:var(--wa);padding:6px">⏳ Modèle 3D en cours de création...</div>`:''}
+          <button class="pb d" onclick="delP(${i})" style="width:100%;padding:6px;font-size:11px;color:var(--mu)">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+`
+    <div class="ac" onclick="openMo()">
+      <div style="font-size:28px;color:var(--gd)">+</div>
+      <div style="font-size:13px;color:var(--mu);font-weight:500">Ajouter un plat</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:2px">Photo → 3D automatique</div>
+    </div>`;
+  renderQR();
+}
+
+// Ouvrir la page AR dédiée (1 modèle = 1 page)
+function openAR(i) {
+  const url = '/evoresto/ar.html?i=' + i + '&from=' + encodeURIComponent('/evoresto/index.html');
+  window.open(url, '_blank');
+}
+
+// viewAR remplacé par openAR (page dédiée)
+function delP(i){if(!confirm('Supprimer "'+plats[i].name+'" ?'))return;plats.splice(i,1);localStorage.setItem('er_plats',JSON.stringify(plats));renderPlats();}
+
+function renderQR(){
+  const g=document.getElementById('qrGrid');
+  const r=plats.filter(p=>p.status==='ready'&&p.glbUrl);
+  g.innerHTML=r.length?r.map(p=>`<div style="background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:11px;text-align:center"><div style="width:60px;height:60px;background:white;border-radius:6px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#333">QR<br>${p.name.substring(0,6)}</div><div style="font-size:11px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div><button class="pb" style="width:100%" onclick="toast('Impression bientôt !')">🖨️</button></div>`).join(''):'<div style="color:var(--mu);font-size:13px">Ajoutez des plats pour générer vos QR codes.</div>';
+}
+
+// ══ MODAL PLAT 3D ════════════════════════════════════════════
+function openMo(){document.getElementById('moPlat').classList.add('on');document.getElementById('mN').value='';document.getElementById('mPr').value='';document.getElementById('mD').value='';document.getElementById('mPh').value='';document.getElementById('pvi').style.display='none';document.getElementById('btnG').disabled=true;curFile=null;}
+function closeMo(){document.getElementById('moPlat').classList.remove('on');}
+function setPh(inp){const f=inp.files[0];if(!f)return;curFile=f;const r=new FileReader();r.onload=e=>{const i=document.getElementById('pvi');i.src=e.target.result;i.style.display='block';};r.readAsDataURL(f);document.getElementById('btnG').disabled=!document.getElementById('mN').value.trim();}
+document.getElementById('mN').addEventListener('input',function(){document.getElementById('btnG').disabled=!this.value.trim()||!curFile;});
+
+async function doGen() {
+  const name=document.getElementById('mN').value.trim();if(!name||!curFile)return;
+  closeMo();
+  const r=new FileReader();
+  r.onload=async e=>{
+    plats.push({name,price:document.getElementById('mPr').value,desc:document.getElementById('mD').value,photo:e.target.result,status:'processing',glbUrl:null,usdzUrl:null});
+    localStorage.setItem('er_plats',JSON.stringify(plats));renderPlats();
+    document.getElementById('genOv').classList.add('on');document.getElementById('genF').style.width='0%';
+    const fd=new FormData();fd.append('photo',curFile);fd.append('platName',name);
+    try{
+      const res=await fetch('/api/generate',{method:'POST',body:fd});
+      const reader=res.body.getReader();const dec=new TextDecoder();let buf='';
+      while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();for(const l of lines){if(l.startsWith('data: ')){try{handleGP(JSON.parse(l.slice(6)),name);}catch(e){}}}}
+    }catch(err){doneP(name,null,null,'error');}
+  };r.readAsDataURL(curFile);
+}
+
+function handleGP(d,nm){const ps={meshy_start:10,meshy_done:55,upload_glb:75,glb_ready:80,usdz_start:85,usdz_ready:95,done:100};if(d.progress)document.getElementById('genF').style.width=(10+d.progress*.4)+'%';else if(ps[d.step])document.getElementById('genF').style.width=ps[d.step]+'%';document.getElementById('genS').textContent=d.message||'';if(d.step==='done'&&d.result)setTimeout(()=>doneP(nm,d.result.glbUrl,d.result.usdzUrl,'ready'),400);if(d.step==='error')setTimeout(()=>doneP(nm,null,null,'error'),400);}
+function doneP(nm,g,u,s){document.getElementById('genOv').classList.remove('on');const i=plats.findIndex(p=>p.name===nm&&p.status==='processing');if(i>=0)plats[i]={...plats[i],status:s,glbUrl:g,usdzUrl:u};localStorage.setItem('er_plats',JSON.stringify(plats));renderPlats();toast(s==='ready'?`✅ "${nm}" prêt en 3D !`:`❌ Erreur pour "${nm}"`);}
+
+// ══ CHAT IA ══════════════════════════════════════════════════
+function startChat() {
+  chatInit = true;
+  busy = false;
+  
+  if(hist.length > 0) {
+    // Recharger la conversation
+    hist.forEach(m => addBbl(m.content, m.role==='user', [], false));
+    setTimeout(()=>{
+      addBbl('Bonjour, je suis de retour 👋\n\nQue souhaitez-vous faire ?', false,
+        ['Continuer la création du site','Modifier mon site','Ajouter des plats au menu','Changer les couleurs / textes']);
+    }, 200);
+  } else {
+    // Première visite
+    setTimeout(()=>{
+      addBbl('Bonjour ! Je suis l\'IA EvoResto ✨\n\nJe vais créer votre site vitrine professionnel en vous posant quelques questions simples.\n\n**Commençons : quel est le nom de votre restaurant ?**', false);
+    }, 200);
+  }
+}
+
+function addBbl(text, isUser=false, choices=[], save=true) {
+  const msgs = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = `m m-${isUser?'u':'ai'}`;
+  
+  const fmt = text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+  
+  // Bouton modifier pour messages utilisateur
+  const editBtn = isUser ? `<button class="edit-btn" onclick="editMsg(this)">✏️ modifier</button>` : '';
+  
+  // Suggestions TOUJOURS cliquables (pas de disabled)
+  let suggHtml = '';
+  if(choices.length > 0) {
+    suggHtml = `<div class="sugg">${choices.map(c=>`<button class="sq" onclick="clickSugg(this,'${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}</div>`;
+  }
+  
+  div.innerHTML = `
+    ${!isUser?'<div class="aln">✦ IA EvoResto</div>':''}
+    <div class="bbl bbl-${isUser?'u':'ai'}">${fmt}</div>
+    ${suggHtml}
+    ${editBtn}
+  `;
+  
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  
+  if(save) {
+    hist.push({role: isUser?'user':'assistant', content: text});
+    localStorage.setItem('er_hist', JSON.stringify(hist.slice(-60)));
+  }
+  
+  if(!isUser) {
+    busy = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('ci').disabled = false;
+    document.getElementById('ci').focus();
+  }
+}
+
+// Clic sur une suggestion
+function clickSugg(btn, text) {
+  // Désactiver visuellement ce bouton seulement
+  btn.style.borderColor = 'var(--gd)';
+  btn.style.color = 'var(--gd)';
+  // Envoyer le message
+  document.getElementById('ci').value = text;
+  doSend();
+}
+
+// Modifier un message précédent
+function editMsg(btn) {
+  const msgDiv = btn.closest('.m');
+  const bubble = msgDiv.querySelector('.bbl-u');
+  const originalText = bubble.textContent || '';
+  
+  // Trouver l'index dans l'historique
+  const allUserMsgs = document.querySelectorAll('.m-u');
+  let idx = -1;
+  allUserMsgs.forEach((m,i)=>{ if(m===msgDiv) idx=i; });
+  
+  // Remettre le texte dans la zone de saisie
+  document.getElementById('ci').value = originalText;
+  document.getElementById('ci').focus();
+  cr(document.getElementById('ci'));
+  
+  // Supprimer ce message et tous ceux après
+  const allMsgs = Array.from(document.querySelectorAll('.m'));
+  const divIdx = allMsgs.indexOf(msgDiv);
+  if(divIdx >= 0) {
+    allMsgs.slice(divIdx).forEach(m => m.remove());
+    // Synchroniser l'historique
+    // Trouver approximativement l'index dans hist
+    const userMsgsBefore = allMsgs.slice(0, divIdx).filter(m=>m.classList.contains('m-u')).length;
+    // Couper l'historique
+    let userCount = 0;
+    let cutIdx = 0;
+    for(let i=0; i<hist.length; i++) {
+      if(hist[i].role==='user') userCount++;
+      if(userCount > userMsgsBefore) { cutIdx = i; break; }
+    }
+    if(cutIdx > 0) hist = hist.slice(0, cutIdx);
+    else hist = [];
+    localStorage.setItem('er_hist', JSON.stringify(hist));
+  }
+  
+  toast('✏️ Modifiez et renvoyez votre réponse');
+}
+
+function showTyping() {
+  const msgs=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='m m-ai';d.id='typing';
+  d.innerHTML='<div class="aln">✦ IA EvoResto</div><div class="bbl bbl-ai"><div class="typing-ind"><span></span><span></span><span></span></div></div>';
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping(){document.getElementById('typing')?.remove();}
+
+// Formulaire ajout plat menu
+function showPlatForm() {
+  const msgs = document.getElementById('msgs');
+  const w = document.createElement('div');
+  w.className='m m-ai';w.id='pfWrap';
+  w.innerHTML=`
+  <div class="aln">✦ IA EvoResto</div>
+  <div class="pf">
+    <div class="pf-t">🍽️ Renseignez votre plat</div>
+    <div class="pf-row">
+      <div class="pf-f"><div class="pf-l">Nom *</div><input class="pf-i" id="pfN" placeholder="Ex: Soupe de légumes"></div>
+      <div class="pf-f"><div class="pf-l">Prix</div><input class="pf-i" id="pfPx" placeholder="12.50€"></div>
+    </div>
+    <div class="pf-row">
+      <div class="pf-f"><div class="pf-l">Catégorie</div><input class="pf-i" id="pfC" placeholder="Entrées / Plats..."></div>
+      <div class="pf-f"><div class="pf-l">Allergènes (optionnel)</div><input class="pf-i" id="pfAl" placeholder="Gluten, Lactose..."></div>
+    </div>
+    <div class="pf-f" style="margin-bottom:7px"><div class="pf-l">Description</div><textarea class="pf-i" id="pfD" placeholder="Ingrédients, préparation..."></textarea></div>
+    <div class="pf-iz"><input type="file" accept="image/*" onchange="pfImg(this)"><img id="pfIm" class="pf-img"><div id="pfIL" style="font-size:12px;color:var(--mu)">📷 Photo optionnelle</div></div>
+    <div class="pf-btns">
+      <button class="pf-add" onclick="savePlat()">✓ Ajouter ce plat</button>
+      <button class="pf-skip" onclick="finPlats()">✓ Terminer</button>
+    </div>
+  </div>`;
+  msgs.appendChild(w);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function pfImg(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const i=document.getElementById('pfIm');i.src=e.target.result;i.style.display='block';document.getElementById('pfIL').style.display='none';};r.readAsDataURL(f);}
+
+function savePlat(){
+  const nom=document.getElementById('pfN').value.trim();
+  if(!nom){toast('Renseignez le nom du plat');return;}
+  const p={nom,prix:document.getElementById('pfPx').value,categorie:document.getElementById('pfC').value,description:document.getElementById('pfD').value,allergenes:document.getElementById('pfAl').value};
+  menu.push(p);
+  localStorage.setItem('er_menu',JSON.stringify(menu));
+  document.getElementById('stM').textContent=menu.length;
+  // Vérifier association 3D
+  const m3d=plats.find(p3=>{const a=(nom).toLowerCase().replace(/\s/g,'');const b=(p3.name||'').toLowerCase().replace(/\s/g,'');return a===b||a.includes(b)||b.includes(a);});
+  document.getElementById('pfWrap')?.remove();
+  const msg = `✅ **${nom}** ajouté !${m3d&&m3d.status==='ready'?' 🎉 Modèle 3D associé automatiquement !':''}`;
+  addBbl(msg, false, ['+ Ajouter un autre plat','✓ Terminer les plats']);
+}
+
+function finPlats(){
+  document.getElementById('pfWrap')?.remove();
+  addBbl(`Menu enregistré : **${menu.length} plat(s)** ✅\n\nPassons aux photos de votre restaurant.`,false,['Ajouter des photos','Passer cette étape']);
+}
+
+// Formulaire photos
+function showPhotosForm() {
+  pendPh = [];
+  const msgs=document.getElementById('msgs');
+  const w=document.createElement('div');w.className='m m-ai';w.id='phWrap';
+  w.innerHTML=`
+  <div class="aln">✦ IA EvoResto</div>
+  <div class="phf">
+    <div class="pf-t" style="margin-bottom:8px">🖼️ Photos de votre restaurant</div>
+    <div class="ph-items" id="phItems"></div>
+    <label class="ph-add"><input type="file" accept="image/*" multiple onchange="addPhItems(this)">+ Ajouter des photos</label>
+    <div class="pf-btns" style="margin-top:9px">
+      <button class="pf-add" onclick="savePhs()">✓ Valider</button>
+      <button class="pf-skip" onclick="document.getElementById('phWrap')?.remove();addBbl('D\\'accord, on continue sans photos.',false,[])">Passer</button>
+    </div>
+  </div>`;
+  msgs.appendChild(w);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addPhItems(inp){
+  const items=document.getElementById('phItems');
+  Array.from(inp.files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      const idx=pendPh.length;
+      pendPh.push({data:e.target.result,description:''});
+      const d=document.createElement('div');d.className='ph-item';
+      d.innerHTML=`<div class="ph-th"><img src="${e.target.result}"></div><div class="ph-d"><div style="font-size:10px;color:var(--mu);margin-bottom:4px">Décrivez cette photo</div><input class="ph-di" placeholder="Ex: Notre terrasse ensoleillée" oninput="pendPh[${idx}].description=this.value"></div><button class="ph-rm" onclick="this.parentElement.remove();pendPh.splice(${idx},1)">✕</button>`;
+      items.appendChild(d);document.getElementById('msgs').scrollTop=9999;
+    };r.readAsDataURL(f);
+  });
+}
+
+async function savePhs(){
+  if(!pendPh.length){toast('Ajoutez au moins une photo');return;}
+  toast('⬆️ Traitement des photos...');
+  const uploaded=[];
+  for(const p of pendPh){
+    // Essayer d'uploader sur R2 pour avoir une URL publique
+    // Si ça échoue, garder le base64 (sera injecté côté serveur après génération)
+    try{
+      const res=await fetch('/api/upload-photo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base64:p.data,filename:'resto',description:p.description})});
+      const j=await res.json();
+      if(j.url && j.url.startsWith('http')){
+        uploaded.push({url:j.url, description:p.description});
+      } else {
+        // Fallback: garder en base64
+        uploaded.push({url:p.data, description:p.description});
+      }
+    }catch(e){
+      // Fallback: base64 sera injecté côté serveur
+      uploaded.push({url:p.data, description:p.description});
+    }
+  }
+  resto.photos_descriptions=uploaded;
+  localStorage.setItem('er_resto',JSON.stringify(resto));
+  document.getElementById('phWrap')?.remove();
+  addBbl(`✅ **${uploaded.length} photo(s)** ajoutées !\n\nQuelques dernières questions pour votre site.\n\n**Quelle ambiance correspond à votre restaurant ?**\n\n> Si autre, écrivez votre réponse`,false,
+    ['Élégant & Raffiné','Chaleureux & Convivial','Festif & Dynamique','Naturel & Décontracté','Moderne & Tendance','Autre']);
+}
+
+// ══ ENVOI CHAT ═══════════════════════════════════════════════
+async function doSend() {
+  const inp = document.getElementById('ci');
+  const text = inp.value.trim();
+  if((!text && attPhs.length===0) || busy) return;
+  
+  busy = true;
+  // Supprimer emojis pour l'API
+  const cleanText = text.replace(/[^\x00-\xFF\u00C0-\u024F\u1E00-\u1EFF]/g, '').trim()||text;
+  let userMsg = cleanText + (attPhs.length ? ` [${attPhs.length} photo(s)]` : '');
+  addBbl(userMsg, true);
+  inp.value='';cr(inp);
+  document.getElementById('sendBtn').disabled=true;
+  document.getElementById('ci').disabled=true;
+  document.getElementById('attRow').innerHTML='';
+  
+  showTyping();
+  
+  // Construire messages propres (alternance user/assistant stricte)
+  const cleanHist = [];
+  let lastRole = null;
+  for(const m of hist.slice(-30)) {
+    const role = m.role==='user'?'user':'assistant';
+    if(role === lastRole) continue; // ignorer les doublons
+    cleanHist.push({role, content: m.content.substring(0,3000)});
+    lastRole = role;
+  }
+  // Retirer le dernier si c'est "user" (on va l'ajouter)
+  if(cleanHist.length > 0 && cleanHist[cleanHist.length-1].role === 'user') cleanHist.pop();
+  cleanHist.push({role:'user', content: userMsg});
+  
+  try {
+    const res = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({restaurantId:RID, messages:cleanHist, systemPrompt:buildSys()})
+    });
+    const json = await res.json();
+    hideTyping();
+    
+    if(json.error==='limit_reached'){addBbl('⚠️ Limite mensuelle atteinte.',false,[]);busy=false;return;}
+    if(json.error)throw new Error(json.error);
+    
+    updTok(json.tokens_used);
+    const rep = json.content || '';
+    
+    // Sauvegarder les données extraites automatiquement
+    autoSave(userMsg, hist.filter(m=>m.role==='assistant').slice(-1)[0]?.content||'');
+    
+    // Détecter les actions spéciales
+    if(rep.includes('[[ADD_PLATS]]')){
+      // L'IA déclenche le formulaire structuré - ne pas afficher son texte si trop long
+      const txt = rep.replace('[[ADD_PLATS]]','').trim();
+      if(txt.length < 200) addBbl(txt||'Renseignez vos plats :',false);
+      else addBbl('Voici le formulaire pour ajouter vos plats :',false);
+      setTimeout(()=>showPlatForm(),300);
+    } else if(rep.includes('[[ADD_PHOTOS]]')){
+      const txt = rep.replace('[[ADD_PHOTOS]]','').trim();
+      if(txt.length < 200) addBbl(txt||'Ajoutez vos photos :',false);
+      else addBbl('Voici le formulaire pour ajouter vos photos :',false);
+      setTimeout(()=>showPhotosForm(),300);
+    } else if(rep.includes('[[GENERATE_SITE]]')){
+      addBbl(rep.replace('[[GENERATE_SITE]]','').trim(),false);
+      setTimeout(()=>genSite(),800);
+    } else if(rep.includes('[[CHECK_DOMAIN:')){
+      // Extraire le nom de domaine et vérifier
+      const domMatch = rep.match(/\[\[CHECK_DOMAIN:([^\]]+)\]\]/);
+      const dom = domMatch ? domMatch[1] : '';
+      addBbl(rep.replace(/\[\[CHECK_DOMAIN:[^\]]+\]\]/,'').trim(),false);
+      if(dom) checkDomainInChat(dom);
+    } else {
+      // Vérifier si l'IA a créé un faux formulaire en texte au lieu de [[ADD_PLATS]]
+      const lowerRep = rep.toLowerCase();
+      if((lowerRep.includes('nom du plat') && lowerRep.includes('catégorie')) || 
+         (lowerRep.includes('formulaire') && lowerRep.includes('plat'))) {
+        // L'IA a créé un formulaire texte - le remplacer par le vrai formulaire
+        addBbl('Voici le formulaire pour renseigner vos plats :',false);
+        setTimeout(()=>showPlatForm(),300);
+      } else {
+        const choices = extractChoices(rep);
+        // Toujours ajouter "Autre" si des choix sont proposés
+        if(choices.length > 0 && !choices.some(c=>c.toLowerCase().includes('autre'))) {
+          choices.push('Autre (précisez)');
+        }
+        addBbl(rep, false, choices);
+      }
+    }
+    
+    attPhs = [];
+  } catch(err) {
+    hideTyping();
+    console.error('Chat error:', err);
+    addBbl('❌ Erreur de connexion. Réessayez.',false);
+    busy = false;
+    document.getElementById('sendBtn').disabled=false;
+    document.getElementById('ci').disabled=false;
+  }
+}
+
+function extractChoices(text) {
+  // Extraire les choix numérotés
+  const m = text.match(/\d+[.)]\s+([^\n<]+)/g);
+  if(m && m.length >= 2) return m.map(x=>x.replace(/^\d+[.)]\s*/,'').trim()).slice(0,6);
+  return [];
+}
+
+// Sauvegarde automatique des réponses
+function autoSave(userText, lastAIQ) {
+  const t = userText.trim();
+  const q = lastAIQ.toLowerCase();
+  
+  if(!resto.nom && (hist.filter(m=>m.role==='user').length <= 2)) { if(t.length>1&&t.length<60){resto.nom=t;updSB();} }
+  if(!resto.cuisine && q.includes('cuisine')) resto.cuisine=t;
+  if(!resto.ambiance && (q.includes('ambiance')||q.includes('atmosphère'))) resto.ambiance=t;
+  if(!resto.couleur1 && q.includes('couleur principale')) resto.couleur1=t.includes('#')?t:'#'+t.replace('#','');
+  if(!resto.couleur2 && q.includes('couleur secondaire')) resto.couleur2=t.includes('#')?t:'#'+t.replace('#','');
+  if(!resto.couleur_fond && q.includes('fond')) resto.couleur_fond=t.includes('#')?t:'#'+t.replace('#','');
+  if(!resto.typo_h1 && (q.includes('h1')||q.includes('titre principal'))) resto.typo_h1=t;
+  if(!resto.typo_h2 && q.includes('h2')) resto.typo_h2=t;
+  if(!resto.typo_p && (q.includes('paragraphe')||q.includes('texte courant'))) resto.typo_p=t;
+  if(!resto.description && (q.includes('description')||q.includes('décrivez'))) { if(t.length>20) resto.description=t; }
+  if(!resto.adresse && q.includes('adresse')) resto.adresse=t;
+  if(!resto.tel && q.includes('téléphone')) resto.tel=t;
+  if(!resto.horaires && q.includes('horaires')) resto.horaires=t;
+  if(!resto.nb_pages && q.includes('nombre de pages')) resto.nb_pages=t;
+  if(!resto.page_names && (q.includes('titres') && q.includes('pages'))) resto.page_names=t;
+  if(!resto.ton && q.includes('ton')) resto.ton=t;
+  if(!resto.style_site && q.includes('style visuel')) resto.style_site=t;
+  if(!resto.exemples_sites && q.includes('exemple')) resto.exemples_sites=t;
+  if(!resto.multilingue && q.includes('multilingue')) resto.multilingue=t;
+  if(!resto.partenaires && q.includes('partenaires')) resto.partenaires=t;
+  if(!resto.seo && (q.includes('mots-clés')||q.includes('seo'))) resto.seo=t;
+  if(!resto.domaine && q.includes('domaine')) resto.domaine=t;
+  
+  localStorage.setItem('er_resto', JSON.stringify(resto));
+}
+
+// Système prompt avec mémoire
+function buildSys() {
+  const p3 = plats.filter(p=>p.status==='ready').map(p=>p.name);
+  
+  // Ce qui est déjà connu
+  const known = Object.entries({
+    nom:resto.nom, cuisine:resto.cuisine,
+    nb_pages:resto.nb_pages, page_names:resto.page_names,
+    'couleur principale':resto.couleur1, 'couleur secondaire':resto.couleur2, 'couleur fond':resto.couleur_fond,
+    ambiance:resto.ambiance,
+    'typo H1':resto.typo_h1, 'typo H2':resto.typo_h2, 'typo paragraphe':resto.typo_p,
+    description:resto.description?.substring(0,30),
+    adresse:resto.adresse, tel:resto.tel, email:resto.email, horaires:resto.horaires,
+    multilingue:resto.multilingue, logo:resto.logo?'fourni':null,
+    ton:resto.ton, style:resto.style_site,
+    partenaires:resto.partenaires, seo:resto.seo, domaine:resto.domaine
+  }).filter(([k,v])=>v).map(([k,v])=>`${k}="${v}"`).join(', ');
+  
+  // Questions dans l'ordre exact souhaité
+  const missing = [];
+  if(!resto.nom) missing.push('1. nom du restaurant');
+  if(!resto.cuisine) missing.push('2. type de cuisine (proposer choix + "Si autre, écrivez")');
+  if(!resto.nb_pages) missing.push('3. nombre de pages souhaitées');
+  if(!resto.page_names) missing.push('4. titres exacts des pages (ex: Accueil, Menu, À propos, Contact)');
+  if(!resto.couleur1) missing.push('5. couleur principale en #hex (ex: #c9a96e = doré)');
+  if(!resto.couleur2) missing.push('6. couleur secondaire en #hex');
+  if(!resto.couleur_fond) missing.push('7. couleur de fond en #hex');
+  if(!resto.ambiance) missing.push('8. ambiance (Élégant & Raffiné / Chaleureux & Convivial / Festif & Dynamique / Naturel & Décontracté / Moderne & Tendance)');
+  if(!resto.typo_h1) missing.push('9. typographie H1 — titres principaux (ex: Playfair Display, Cormorant, Montserrat)');
+  if(!resto.typo_h2) missing.push('10. typographie H2 — sous-titres');
+  if(!resto.typo_p) missing.push('11. typographie paragraphes (ex: DM Sans, Lato, Open Sans)');
+  if(!resto.description) missing.push('12. description du restaurant (histoire, spécialités, ce qui vous rend unique)');
+  if(!resto.adresse) missing.push('13. adresse postale complète');
+  if(!resto.tel) missing.push('14. numéro de téléphone');
+  if(!resto.email) missing.push('15. email de contact');
+  if(!resto.horaires) missing.push('16. horaires d\'ouverture');
+  if(!resto.multilingue) missing.push('17. site multilingue ? (oui/non — si oui, quelles langues ?)');
+  if(!resto.logo) missing.push('18. avez-vous un logo ? (si oui, envoyez-le via le bouton trombone)');
+  if(menu.length===0) missing.push('19. plats du menu → déclencher [[ADD_PLATS]]');
+  if(!resto.photos_descriptions?.length) missing.push('20. photos du restaurant → déclencher [[ADD_PHOTOS]]');
+  if(!resto.ton) missing.push('21. ton rédactionnel (Formel / Chaleureux / Poétique / Direct)');
+  if(!resto.style_site) missing.push('22. style visuel (Élégant / Moderne / Rustique / Festif)');
+  if(!resto.exemples_sites) missing.push('23. exemples de sites aimés ? (optionnel — URL ou description)');
+  if(!resto.partenaires) missing.push('24. partenaires ou producteurs locaux à mettre en avant ? (optionnel)');
+  if(!resto.seo) missing.push('25. mots-clés SEO à cibler ? (ex: restaurant italien Lyon)');
+  if(!resto.domaine) missing.push('26. nom de domaine souhaité ? (ex: chezflavio.fr) → vérifier disponibilité [[CHECK_DOMAIN]]');
+  
+  return `Tu es l'IA EvoResto. Tu collectes les infos du restaurant pour créer son site vitrine.
+
+═══ INFOS DÉJÀ CONNUES — NE JAMAIS REDEMANDER CES POINTS ═══
+${known||'Aucune info encore — commence par demander le nom du restaurant'}
+
+═══ MENU DÉJÀ RENSEIGNÉ (${menu.length} plat(s) — NE PAS redemander) ═══
+${menu.length>0 ? menu.map(p=>`- ${p.nom} (${p.categorie||''} ${p.prix||''})`).join('\n') : 'Aucun plat encore'}
+
+═══ PHOTOS DÉJÀ AJOUTÉES ═══
+${resto.photos_descriptions?.length>0 ? resto.photos_descriptions.length+' photo(s) reçue(s) — NE PAS redemander' : 'Aucune photo encore'}
+
+═══ À COLLECTER ENCORE (dans cet ordre, 1 seule à la fois) ═══
+${missing.length>0 ? missing.map((m,i)=>(i+1)+'. '+m).join('\n') : '✅ TOUT EST COLLECTÉ → propose [[GENERATE_SITE]]'}
+
+PLATS 3D DISPO : ${p3.join(', ')||'aucun'}
+
+═══ RÈGLES ABSOLUES ═══
+1. UNE seule question à la fois — jamais deux
+2. NE JAMAIS redemander ce qui est dans "INFOS DÉJÀ CONNUES", "MENU" ou "PHOTOS"
+3. Confirme chaque réponse : "✓ Noté ! [info]" puis passe à la suivante
+4. TOUJOURS proposer des choix numérotés + bouton "Autre" + mention "Si autre, écrivez votre réponse directement"
+5. Couleurs : demander #hex, rappeler coolors.co. Ex: #c9a96e = doré, #1a1a1a = noir, #ffffff = blanc
+6. Typographies : proposer Playfair Display, Cormorant, Montserrat, DM Sans, Lato, Open Sans
+7. CRITIQUE — Pour les plats : répondre UNIQUEMENT [[ADD_PLATS]] — JAMAIS créer formulaire en texte
+8. CRITIQUE — Pour les photos : répondre UNIQUEMENT [[ADD_PHOTOS]] — JAMAIS redemander si déjà ajoutées
+9. Pour le domaine : demander le nom souhaité puis répondre [[CHECK_DOMAIN:nom.fr]]
+10. [[ADD_PLATS]] = formulaire plats | [[ADD_PHOTOS]] = formulaire photos | [[GENERATE_SITE]] = génération | [[CHECK_DOMAIN:xxx]] = vérifier domaine
+11. Quand restaurateur dit "génère", "c'est bon", "lance", "ok on y va" → [[GENERATE_SITE]]
+12. Simple et chaleureux, accessible pour quelqu'un de 60 ans`;
+}
+
+// ══ VÉRIFICATION DOMAINE ═════════════════════════════════════
+async function checkDomainInChat(domain) {
+  try {
+    addBbl(`🔍 Vérification de la disponibilité de **${domain}**...`, false);
+    const res = await fetch(`/api/check-domain?domain=${encodeURIComponent(domain)}`);
+    const json = await res.json();
+    if(json.available) {
+      resto.domaine = domain;
+      localStorage.setItem('er_resto', JSON.stringify(resto));
+      addBbl(`✅ **${domain}** est disponible ! Ce domaine est enregistré pour votre site.\n\nVous pourrez le réserver depuis votre espace client Hostinger lors de la mise en ligne.`, false, ['Super, on continue !']);
+    } else {
+      addBbl(`❌ **${domain}** est déjà pris.\n\nVoulez-vous essayer un autre nom de domaine ?`, false, ['Oui, j\'en ai un autre', 'Peu importe, continuons']);
+    }
+  } catch(e) {
+    addBbl(`⚠️ Impossible de vérifier la disponibilité. Notez le domaine souhaité et nous le vérifierons lors de la mise en ligne.`, false);
+  }
+}
+
+// Gestion upload logo dans le chat (via bouton trombone)
+function handleLogoUpload(file) {
+  const r = new FileReader();
+  r.onload = e => {
+    resto.logo = e.target.result;
+    localStorage.setItem('er_resto', JSON.stringify(resto));
+    // Afficher un aperçu dans le chat
+    const msgs = document.getElementById('msgs');
+    const d = document.createElement('div');
+    d.className = 'm m-u';
+    d.innerHTML = `<div class="bbl bbl-u" style="padding:8px"><img src="${e.target.result}" style="max-width:120px;max-height:80px;border-radius:6px;display:block"><div style="font-size:11px;margin-top:4px;opacity:.7">Logo envoyé</div></div>`;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+    // Confirmer à l'IA
+    hist.push({role:'user', content:'[Logo envoyé]'});
+    localStorage.setItem('er_hist', JSON.stringify(hist.slice(-60)));
+    // Réponse auto
+    setTimeout(()=>addBbl('✅ Logo reçu et enregistré ! Il sera intégré sur votre site.', false), 400);
+  };
+  r.readAsDataURL(file);
+}
+
+// ══ GÉNÉRATION SITE ══════════════════════════════════════════
+async function genSite() {
+  document.getElementById('genOv').classList.add('on');
+  document.getElementById('genT').textContent='Création de votre site...';
+  document.getElementById('genF').style.width='5%';
+  
+  const steps=['Analyse de vos réponses...','Création de la structure...','Rédaction des textes...','Application des couleurs et polices...','Intégration des photos et plats 3D...','Finalisation du site...'];
+  let si=0;
+  const iv=setInterval(()=>{
+    const cur=parseInt(document.getElementById('genF').style.width)||5;
+    document.getElementById('genF').style.width=Math.min(cur+11,87)+'%';
+    document.getElementById('genS').textContent=steps[Math.min(si++,steps.length-1)];
+  },1400);
+  
+  try {
+    const conv=hist.slice(-40).map(m=>m.role+': '+m.content.substring(0,400)).join('\n');
+    const payload={
+      ...resto,
+      menu_plats:menu,
+      plats_3d:plats.filter(p=>p.status==='ready').map(p=>({name:p.name,glbUrl:p.glbUrl,usdzUrl:p.usdzUrl})),
+      conversation:conv,
+      restaurantId:RID
+    };
+    
+    const r=await fetch('/api/generate-site',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j=await r.json();
+    if(j.error)throw new Error(j.error);
+    
+    let html=j.html;
+    
+    clearInterval(iv);
+    document.getElementById('genF').style.width='100%';
+    localStorage.setItem('er_site',html);
+    updTok(tokUsed+15000);
+    document.getElementById('stS').textContent='✓';
+    
+    setTimeout(()=>{
+      document.getElementById('genOv').classList.remove('on');
+      const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+      window.open(url,'_blank');
+      addBbl('🎉 Votre site est prêt et vérifié !',false);
+      const msgs=document.getElementById('msgs');
+      const d=document.createElement('div');d.className='m m-ai';
+      d.innerHTML=`<div class="site-lk" onclick="voirSite()"><div class="site-lk-l">🌐 Votre site vitrine</div><div class="site-lk-u">Ouvrir mon site →</div></div>`;
+      msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+      addBbl('Voulez-vous modifier quelque chose ?',false,['Changer les couleurs','Modifier les textes','Ajouter une section','C\'est parfait !']);
+    },500);
+    
+  } catch(err) {
+    clearInterval(iv);
+    document.getElementById('genOv').classList.remove('on');
+    addBbl('❌ Erreur : '+err.message,false,['Réessayer']);
+    busy=false;
+  }
+}
+
+// ══ UTILITAIRES ══════════════════════════════════════════════
+function attPh(inp){
+  // Si l'IA vient de demander un logo, traiter comme logo
+  const lastAI = hist.filter(m=>m.role==='assistant').slice(-1)[0]?.content||'';
+  if(lastAI.toLowerCase().includes('logo') && inp.files.length===1) {
+    handleLogoUpload(inp.files[0]);
+    return;
+  }
+  Array.from(inp.files).forEach(f=>{const r=new FileReader();r.onload=e=>{attPhs.push({n:f.name,d:e.target.result});const row=document.getElementById('attRow');const img=document.createElement('img');img.src=e.target.result;img.className='att-img';row.appendChild(img);};r.readAsDataURL(f);});
+  document.getElementById('sendBtn').disabled=false;
+}
+function ck(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doSend();}}
+function cr(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,75)+'px';document.getElementById('sendBtn').disabled=!el.value.trim()&&attPhs.length===0||busy;}
+function saveSett(){resto.nom=document.getElementById('sN').value;resto.adresse=document.getElementById('sA').value;resto.tel=document.getElementById('sT').value;resto.email=document.getElementById('sE').value;resto.horaires=document.getElementById('sH').value;localStorage.setItem('er_resto',JSON.stringify(resto));updSB();toast('✅ Sauvegardé !');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000);}
+
+// ══ START ════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
