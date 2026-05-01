@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Voir en AR — EvoResto</title>
+<link rel="dns-prefetch" href="https://unpkg.com">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="modulepreload" href="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gd:#a97959;--gd2:#c49a72;--bg:#fdfaf7;--tx:#1a1a1a;--mu:#888}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'DM Sans',sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+
+/* HEADER */
+.hd{
+  padding:14px 20px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid #f0ebe5;
+  background:#fff;
+}
+.back-btn{
+  width:36px;height:36px;border-radius:10px;
+  border:1px solid #e8e4de;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;color:var(--tx);
+  text-decoration:none;flex-shrink:0;
+  transition:all .15s;
+}
+.back-btn:hover{background:var(--bg);border-color:var(--gd)}
+.hd-info{flex:1;min-width:0}
+.hd-nom{font-size:16px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-sub{font-size:12px;color:var(--mu);margin-top:1px}
+.hd-logo{font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--gd);flex-shrink:0}
+
+/* PHOTO PLAT */
+.plat-photo{
+  width:100%;max-height:220px;object-fit:cover;display:block;
+}
+.plat-photo-wrap{
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.plat-photo-placeholder{
+  width:100%;height:180px;background:linear-gradient(135deg,#f5f0ea,#ede6da);
+  display:flex;align-items:center;justify-content:center;font-size:48px;
+}
+
+/* INFO PLAT */
+.plat-info{
+  padding:16px 20px;
+  background:#fff;
+  border-bottom:1px solid #f0ebe5;
+}
+.plat-nom{font-size:20px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.plat-prix{font-size:16px;color:var(--gd);font-weight:600;margin-bottom:8px}
+.plat-desc{font-size:14px;color:var(--mu);line-height:1.6;margin-bottom:6px}
+.plat-cat{display:inline-block;padding:3px 10px;background:var(--bg);border-radius:99px;font-size:11px;color:var(--mu);border:1px solid #e8e4de;margin-bottom:4px}
+.plat-allerg{font-size:11px;color:#c09070;margin-top:6px}
+
+/* AR SECTION */
+.ar-section{
+  flex:1;
+  display:flex;flex-direction:column;
+  align-items:center;
+  padding:20px;
+  background:var(--bg);
+}
+
+.ar-card{
+  width:100%;max-width:420px;
+  background:#fff;
+  border-radius:20px;
+  border:1px solid #f1ece8;
+  box-shadow:0 4px 20px rgba(0,0,0,.06);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  align-items:center;
+  padding:16px 16px 20px;
+}
+
+model-viewer{
+  width:100%;
+  height:280px;
+  --poster-color:transparent;
+  cursor:grab;
+  border-radius:12px;
+  background:var(--bg);
+}
+@media(min-width:400px){model-viewer{height:320px}}
+
+.ar-label{
+  font-size:12px;color:var(--mu);
+  text-align:center;margin:10px 0 4px;
+  line-height:1.4;
+}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1);box-shadow:0 4px 10px rgba(169,121,89,.2)}
+  50%{transform:scale(1.03);box-shadow:0 8px 24px rgba(169,121,89,.4)}
+}
+
+.ar-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--gd);
+  color:#fff;
+  font-weight:700;font-size:15px;
+  text-transform:uppercase;letter-spacing:.5px;
+  padding:16px 28px;
+  border-radius:14px;border:2px solid #91664c;
+  margin-top:14px;
+  cursor:pointer;
+  width:90%;min-height:52px;
+  text-align:center;
+  animation:pulse 2.5s ease-in-out infinite;
+  transition:all .2s;
+  touch-action:manipulation;
+  text-decoration:none;
+  font-family:inherit;
+  border:none;
+}
+.ar-btn:hover{background:var(--gd2);animation-play-state:paused}
+.ar-btn:active{transform:scale(.98)}
+
+.no-ar{
+  display:none;text-align:center;
+  color:var(--mu);font-size:13px;margin-top:12px;
+  padding:12px;background:var(--bg);border-radius:10px;
+  width:90%;
+}
+.no-ar.show{display:block}
+
+#ar-btn-hidden{display:none}
+
+/* Loading */
+.loading-wrap{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;text-align:center;
+}
+.loading-spinner{
+  width:40px;height:40px;
+  border:3px solid rgba(169,121,89,.15);
+  border-top-color:var(--gd);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin-bottom:14px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:13px;color:var(--mu)}
+
+/* Erreur */
+.error-wrap{
+  padding:24px 20px;text-align:center;
+  display:none;
+}
+.error-wrap.show{display:block}
+.error-icon{font-size:36px;margin-bottom:10px}
+.error-txt{font-size:14px;color:var(--mu);line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hd">
+  <a class="back-btn" id="backBtn" href="#">←</a>
+  <div class="hd-info">
+    <div class="hd-nom" id="hdNom">Chargement...</div>
+    <div class="hd-sub">Réalité augmentée</div>
+  </div>
+  <div class="hd-logo">EvoResto</div>
+</div>
+
+<!-- PHOTO DU PLAT -->
+<div class="plat-photo-wrap" id="photoWrap">
+  <div class="plat-photo-placeholder">🍽️</div>
+</div>
+
+<!-- INFOS DU PLAT -->
+<div class="plat-info" id="platInfo" style="display:none">
+  <div class="plat-nom" id="platNom"></div>
+  <div class="plat-prix" id="platPrix"></div>
+  <div class="plat-desc" id="platDesc"></div>
+  <div class="plat-allerg" id="platAllerg"></div>
+</div>
+
+<!-- AR SECTION -->
+<div class="ar-section">
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="loading-spinner"></div>
+    <div class="loading-txt">Chargement du modèle 3D...</div>
+  </div>
+
+  <div class="error-wrap" id="errorWrap">
+    <div class="error-icon">😕</div>
+    <div class="error-txt">Ce plat n'a pas encore de modèle 3D disponible.</div>
+  </div>
+
+  <div class="ar-card" id="arCard" style="display:none">
+    <model-viewer
+      id="viewer"
+      ar
+      ar-modes="scene-viewer quick-look webxr"
+      camera-controls
+      auto-rotate
+      shadow-intensity="1"
+      environment-image="neutral"
+      exposure="1"
+      loading="eager"
+      reveal="auto"
+      scale="0.2 0.2 0.2">
+      <button slot="ar-button" id="ar-btn-hidden"></button>
+    </model-viewer>
+
+    <div class="ar-label" id="arLabel">
+      Faites pivoter le modèle avec votre doigt •<br>
+      Appuyez sur le bouton pour le voir sur votre table
+    </div>
+
+    <button class="ar-btn" id="arBtn">
+      📱 Voir sur votre table
+    </button>
+
+    <div class="no-ar" id="noAr">
+      📱 La réalité augmentée n'est pas disponible sur cet appareil
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // Récupérer les paramètres depuis l'URL
+  const params = new URLSearchParams(window.location.search);
+  const platIdx = parseInt(params.get('i') || '0');
+  const fromPage = params.get('from') || '/evoresto/index.html';
+
+  // Bouton retour
+  document.getElementById('backBtn').href = fromPage;
+
+  // Charger les données du plat depuis localStorage
+  const plats = JSON.parse(localStorage.getItem('er_plats') || '[]');
+  const plat = plats[platIdx];
+
+  if (!plat || !plat.glbUrl) {
+    document.getElementById('loadingWrap').style.display = 'none';
+    document.getElementById('errorWrap').classList.add('show');
+    if (plat) {
+      document.getElementById('hdNom').textContent = plat.name || 'Plat';
+      document.getElementById('errorWrap').querySelector('.error-txt').textContent =
+        plat.status === 'processing'
+          ? 'Le modèle 3D est en cours de création...'
+          : 'Ce plat n\'a pas encore de modèle 3D disponible.';
+    }
+    return;
+  }
+
+  // Remplir les infos
+  document.getElementById('hdNom').textContent = plat.name || '';
+  document.title = plat.name + ' — EvoResto AR';
+
+  // Photo du plat
+  if (plat.photo) {
+    const photoWrap = document.getElementById('photoWrap');
+    photoWrap.innerHTML = '<img class="plat-photo" src="' + plat.photo + '" alt="' + plat.name + '">';
+  }
+
+  // Infos texte (depuis menu localStorage)
+  const menu = JSON.parse(localStorage.getItem('er_menu') || '[]');
+  const menuPlat = menu.find(m => {
+    const a = (m.nom || '').toLowerCase().replace(/\s/g,'');
+    const b = (plat.name || '').toLowerCase().replace(/\s/g,'');
+    return a === b || a.includes(b) || b.includes(a);
+  });
+
+  const infoDiv = document.getElementById('platInfo');
+  document.getElementById('platNom').textContent = plat.name || '';
+  if (plat.price || menuPlat?.prix) {
+    document.getElementById('platPrix').textContent = plat.price || menuPlat?.prix || '';
+  }
+  if (plat.desc || menuPlat?.description) {
+    document.getElementById('platDesc').textContent = plat.desc || menuPlat?.description || '';
+  }
+  if (menuPlat?.allergenes) {
+    document.getElementById('platAllerg').textContent = '⚠️ Allergènes : ' + menuPlat.allergenes;
+  }
+  infoDiv.style.display = 'block';
+
+  // Configurer le model-viewer
+  const viewer = document.getElementById('viewer');
+  viewer.setAttribute('src', plat.glbUrl);
+  if (plat.usdzUrl) viewer.setAttribute('ios-src', plat.usdzUrl);
+  if (plat.photo) viewer.setAttribute('poster', plat.photo);
+
+  // Précharger les DNS
+  const link1 = document.createElement('link');
+  link1.rel = 'dns-prefetch';
+  link1.href = new URL(plat.glbUrl).origin;
+  document.head.appendChild(link1);
+
+  // Afficher la card AR une fois chargé
+  viewer.addEventListener('load', () => {
+    document.getElementById('loadingWrap').style.display = 'none';
+    document.getElementById('arCard').style.display = 'flex';
+
+    // Vérifier dispo AR après 1s
+    setTimeout(() => {
+      if (viewer.canActivateAR === false) {
+        document.getElementById('arBtn').style.display = 'none';
+        document.getElementById('arLabel').style.display = 'none';
+        document.getElementById('noAr').classList.add('show');
+      }
+    }, 1000);
+  });
+
+  // Fallback si le modèle prend trop longtemps
+  setTimeout(() => {
+    if (document.getElementById('loadingWrap').style.display !== 'none') {
+      document.getElementById('loadingWrap').style.display = 'none';
+      document.getElementById('arCard').style.display = 'flex';
+    }
+  }, 8000);
+
+  // Bouton AR
+  document.getElementById('arBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('ar-btn-hidden').click();
+  });
+
+})();
+</script>
+</body>
+</html>
