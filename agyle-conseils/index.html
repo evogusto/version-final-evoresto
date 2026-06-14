@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agyle Conseils – Cabinet Comptable</title>
+  <meta name="description" content="Agyle Conseils, cabinet d'expertise comptable à Saint-Germain-Laprade et Yssingeaux. Gestion comptable, déclarations fiscales, comptes annuels." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── VARIABLES ── */
+    :root {
+      --navy:   #1B3A6B;
+      --gold:   #C8921A;
+      --gold-lt:#E5AA30;
+      --white:  #FFFFFF;
+      --off:    #F7F8FC;
+      --gray:   #6B7280;
+      --dark:   #111827;
+      --card-shadow: 0 8px 40px rgba(27,58,107,.10);
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--dark); background: var(--white); overflow-x: hidden; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--off); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 5%; background: rgba(27,58,107,.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--gold);
+      transition: var(--transition);
+    }
+    nav.scrolled { padding: .7rem 5%; box-shadow: 0 4px 30px rgba(0,0,0,.25); }
+    .nav-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+    .nav-logo img { height: 42px; filter: brightness(0) invert(1); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,.85); text-decoration: none; font-size: .9rem;
+      font-weight: 500; letter-spacing: .02em; transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px;
+      background: var(--gold); transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--gold-lt); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--gold); color: var(--white); border: none;
+      padding: .6rem 1.4rem; border-radius: 6px; font-weight: 600;
+      cursor: pointer; font-size: .88rem; transition: var(--transition);
+      text-decoration: none; white-space: nowrap;
+    }
+    .nav-cta:hover { background: var(--gold-lt); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(200,146,26,.4); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: white; border-radius: 2px; transition: var(--transition); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--navy) 0%, #0F2347 60%, #1a3a70 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 8rem 5% 5rem;
+    }
+    .hero-bg-shape {
+      position: absolute; border-radius: 50%; opacity: .06;
+      background: var(--gold);
+    }
+    .hero-bg-shape.s1 { width: 600px; height: 600px; top: -150px; right: -100px; }
+    .hero-bg-shape.s2 { width: 400px; height: 400px; bottom: -100px; left: -80px; }
+    .hero-bg-shape.s3 { width: 200px; height: 200px; top: 40%; left: 30%; opacity: .04; }
+    .hero-grid-line {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 750px; text-align: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(200,146,26,.18); border: 1px solid rgba(200,146,26,.4);
+      color: var(--gold-lt); padding: .4rem 1rem; border-radius: 50px;
+      font-size: .82rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeUp .6s ease both;
+    }
+    .hero-badge::before { content:''; width:6px; height:6px; background:var(--gold-lt); border-radius:50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--white); line-height: 1.2; margin-bottom: 1.2rem;
+      animation: fadeUp .7s .1s ease both;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem); color: rgba(255,255,255,.75);
+      line-height: 1.7; max-width: 580px; margin: 0 auto 2rem;
+      animation: fadeUp .7s .2s ease both;
+    }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp .7s .3s ease both; }
+    .btn-primary {
+      background: var(--gold); color: white; padding: .85rem 2rem;
+      border-radius: 8px; font-weight: 700; font-size: 1rem;
+      text-decoration: none; transition: var(--transition); border: 2px solid var(--gold);
+      box-shadow: 0 4px 24px rgba(200,146,26,.35);
+    }
+    .btn-primary:hover { background: var(--gold-lt); border-color: var(--gold-lt); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,146,26,.45); }
+    .btn-outline {
+      background: transparent; color: white; padding: .85rem 2rem;
+      border-radius: 8px; font-weight: 600; font-size: 1rem;
+      text-decoration: none; transition: var(--transition); border: 2px solid rgba(255,255,255,.4);
+    }
+    .btn-outline:hover { border-color: white; background: rgba(255,255,255,.08); transform: translateY(-2px); }
+    .hero-stats {
+      display: flex; gap: 3rem; justify-content: center; margin-top: 3.5rem;
+      animation: fadeUp .7s .4s ease both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 2.2rem; font-weight: 800; color: var(--gold); line-height: 1; }
+    .hero-stat .lbl { font-size: .8rem; color: rgba(255,255,255,.6); margin-top: .25rem; letter-spacing: .05em; text-transform: uppercase; }
+    .scroll-indicator {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: rgba(255,255,255,.4); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    .scroll-indicator .arrow { width: 20px; height: 20px; border-right: 2px solid rgba(255,255,255,.4); border-bottom: 2px solid rgba(255,255,255,.4); transform: rotate(45deg); }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 5%; }
+    .section-tag {
+      display: inline-block; background: rgba(200,146,26,.12); color: var(--gold);
+      padding: .35rem .9rem; border-radius: 50px; font-size: .78rem;
+      font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); color: var(--navy); line-height: 1.25; }
+    .section-title span { color: var(--gold); }
+    .section-sub { color: var(--gray); font-size: 1.05rem; line-height: 1.7; max-width: 580px; margin-top: .75rem; }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin: .75rem auto 0; }
+
+    /* ── ABOUT ── */
+    .about { background: var(--off); }
+    .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+    .about-visual { position: relative; }
+    .about-card-main {
+      background: var(--navy); border-radius: 20px; padding: 2.5rem;
+      color: white; position: relative; overflow: hidden;
+    }
+    .about-card-main::before {
+      content:''; position: absolute; top: -40px; right: -40px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(200,146,26,.15);
+    }
+    .about-card-main .quote { font-size: 1.15rem; line-height: 1.7; font-style: italic; color: rgba(255,255,255,.9); position: relative; z-index:1; }
+    .about-card-main .author { margin-top: 1.5rem; font-weight: 700; color: var(--gold-lt); font-size: .9rem; position: relative; z-index:1; }
+    .about-card-float {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      background: var(--gold); border-radius: 16px; padding: 1.2rem 1.5rem;
+      color: white; box-shadow: 0 8px 30px rgba(200,146,26,.4);
+    }
+    .about-card-float .big { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .about-card-float .small { font-size: .78rem; opacity: .9; margin-top: .15rem; }
+    .about-values { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1.5rem; }
+    .value-item { display: flex; align-items: flex-start; gap: 1rem; }
+    .value-icon {
+      width: 44px; height: 44px; min-width: 44px; border-radius: 12px;
+      background: var(--navy); display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .value-item h4 { font-size: .95rem; font-weight: 700; color: var(--navy); }
+    .value-item p { font-size: .85rem; color: var(--gray); margin-top: .2rem; line-height: 1.5; }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 3rem; max-width: 1200px; margin-left: auto; margin-right: auto;
+    }
+    .service-card {
+      background: white; border-radius: 16px; padding: 2rem;
+      border: 1px solid rgba(27,58,107,.08);
+      box-shadow: var(--card-shadow); transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, var(--navy), var(--gold));
+      transform: scaleX(0); transform-origin: left; transition: var(--transition);
+    }
+    .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(27,58,107,.15); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy), #2a5298);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.2rem;
+    }
+    .service-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: .6rem; }
+    .service-card p { font-size: .9rem; color: var(--gray); line-height: 1.65; }
+    .service-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      color: var(--gold); font-weight: 600; font-size: .88rem;
+      margin-top: 1rem; text-decoration: none; transition: gap var(--transition);
+    }
+    .service-link:hover { gap: .7rem; }
+
+    /* ── PROCESS ── */
+    .process { background: var(--navy); }
+    .process .section-title { color: white; }
+    .process .section-tag { background: rgba(200,146,26,.25); }
+    .process .section-sub { color: rgba(255,255,255,.6); }
+    .process-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem; margin-top: 3.5rem; max-width: 1100px; margin-left: auto; margin-right: auto;
+      position: relative;
+    }
+    .process-steps::before {
+      content:''; position:absolute; top:36px; left:10%; right:10%; height:2px;
+      background: linear-gradient(90deg, var(--gold), rgba(200,146,26,.2));
+      display: none;
+    }
+    .step { text-align: center; position: relative; }
+    .step-num {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(200,146,26,.15); border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 800; color: var(--gold);
+      margin: 0 auto 1.2rem; transition: var(--transition);
+    }
+    .step:hover .step-num { background: var(--gold); color: white; transform: scale(1.1); }
+    .step h4 { color: white; font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+    .step p { color: rgba(255,255,255,.55); font-size: .85rem; line-height: 1.6; }
+
+    /* ── LOCATIONS ── */
+    .locations-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+      margin-top: 3rem; max-width: 900px; margin-left: auto; margin-right: auto;
+    }
+    .location-card {
+      border-radius: 20px; overflow: hidden; position: relative;
+      background: white; border: 1px solid rgba(27,58,107,.1);
+      box-shadow: var(--card-shadow); transition: var(--transition);
+    }
+    .location-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(27,58,107,.15); }
+    .location-top {
+      background: linear-gradient(135deg, var(--navy), #2a5298);
+      padding: 1.8rem; position: relative; overflow: hidden;
+    }
+    .location-top::after {
+      content:''; position:absolute; top:-30px; right:-30px;
+      width:120px; height:120px; border-radius:50%; background:rgba(200,146,26,.2);
+    }
+    .location-pin {
+      width: 44px; height: 44px; background: var(--gold); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 1rem; position: relative; z-index:1;
+    }
+    .location-top h3 { color: white; font-size: 1.3rem; font-weight: 700; position: relative; z-index:1; }
+    .location-top span { color: rgba(255,255,255,.65); font-size: .85rem; position: relative; z-index:1; }
+    .location-body { padding: 1.5rem; }
+    .location-info { display: flex; flex-direction: column; gap: .8rem; }
+    .loc-row { display: flex; align-items: center; gap: .75rem; }
+    .loc-row .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .loc-row span { font-size: .9rem; color: var(--gray); }
+
+    /* ── TEAM / WHY ── */
+    .why { background: var(--off); }
+    .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 3rem; max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .why-card {
+      background: white; border-radius: 16px; padding: 1.8rem;
+      text-align: center; border: 1px solid rgba(27,58,107,.07);
+      box-shadow: var(--card-shadow); transition: var(--transition);
+    }
+    .why-card:hover { transform: translateY(-5px); border-color: rgba(200,146,26,.3); }
+    .why-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+    .why-card h4 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+    .why-card p { font-size: .88rem; color: var(--gray); line-height: 1.6; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--gold), #A07010);
+      padding: 5rem 5%; text-align: center;
+    }
+    .cta-banner h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3.5vw,2.6rem); color:white; margin-bottom:1rem; }
+    .cta-banner p { color:rgba(255,255,255,.85); font-size:1.05rem; margin-bottom:2rem; max-width:500px; margin-left:auto; margin-right:auto; }
+    .btn-white { background:white; color:var(--gold); padding:.85rem 2.2rem; border-radius:8px; font-weight:700; font-size:1rem; text-decoration:none; transition:var(--transition); display:inline-block; box-shadow:0 4px 20px rgba(0,0,0,.15); }
+    .btn-white:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,.2); }
+
+    /* ── CONTACT ── */
+    .contact-inner { display:grid; grid-template-columns:1fr 1fr; gap:4rem; max-width:1100px; margin:0 auto; }
+    .contact-form-wrap { }
+    .contact-form-wrap h3 { font-size:1.3rem; font-weight:700; color:var(--navy); margin-bottom:1.5rem; }
+    .form-group { margin-bottom:1.2rem; }
+    .form-group label { display:block; font-size:.85rem; font-weight:600; color:var(--navy); margin-bottom:.4rem; }
+    .form-group input, .form-group textarea, .form-group select {
+      width:100%; padding:.75rem 1rem; border:1.5px solid rgba(27,58,107,.15);
+      border-radius:8px; font-size:.9rem; font-family:'Inter',sans-serif;
+      background:var(--off); transition:border-color var(--transition), box-shadow var(--transition);
+      outline:none; color:var(--dark);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,146,26,.15);
+    }
+    .form-group textarea { height:130px; resize:vertical; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .btn-submit {
+      background:var(--navy); color:white; border:none; padding:.85rem 2.2rem;
+      border-radius:8px; font-size:1rem; font-weight:700; cursor:pointer;
+      transition:var(--transition); width:100%; font-family:'Inter',sans-serif;
+    }
+    .btn-submit:hover { background:#2a5298; transform:translateY(-1px); box-shadow:0 6px 24px rgba(27,58,107,.35); }
+    .contact-info h3 { font-size:1.3rem; font-weight:700; color:var(--navy); margin-bottom:1.5rem; }
+    .contact-cards { display:flex; flex-direction:column; gap:1.2rem; }
+    .contact-card {
+      background:var(--off); border-radius:14px; padding:1.4rem;
+      display:flex; align-items:flex-start; gap:1rem;
+      border:1px solid rgba(27,58,107,.08);
+    }
+    .contact-card .c-icon { font-size:1.4rem; width:44px; height:44px; min-width:44px; background:var(--navy); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+    .contact-card h4 { font-size:.88rem; font-weight:700; color:var(--navy); }
+    .contact-card p { font-size:.85rem; color:var(--gray); margin-top:.2rem; line-height:1.5; }
+    .contact-card a { color:var(--gold); text-decoration:none; }
+
+    /* ── FOOTER ── */
+    footer {
+      background:#0A1929; padding:3rem 5% 1.5rem;
+      border-top:3px solid var(--gold);
+    }
+    .footer-inner { display:grid; grid-template-columns:2fr 1fr 1fr; gap:3rem; max-width:1200px; margin:0 auto; }
+    .footer-brand img { height:40px; filter:brightness(0) invert(1); margin-bottom:1rem; }
+    .footer-brand p { color:rgba(255,255,255,.5); font-size:.88rem; line-height:1.65; max-width:280px; }
+    .footer-col h5 { color:var(--gold-lt); font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:1rem; }
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+    .footer-col ul li a { color:rgba(255,255,255,.55); text-decoration:none; font-size:.88rem; transition:color var(--transition); }
+    .footer-col ul li a:hover { color:var(--gold-lt); }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.08); margin-top:2.5rem; padding-top:1.5rem; text-align:center; color:rgba(255,255,255,.3); font-size:.82rem; max-width:1200px; margin-left:auto; margin-right:auto; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px) {
+      .about-inner, .contact-inner, .locations-grid { grid-template-columns:1fr; }
+      .footer-inner { grid-template-columns:1fr 1fr; }
+      .about-card-float { display:none; }
+      .process-steps { grid-template-columns:1fr 1fr; }
+      .hero-stats { gap:1.5rem; }
+    }
+    @media(max-width:680px) {
+      .nav-links, .nav-cta { display:none; }
+      .hamburger { display:flex; }
+      nav { padding:.8rem 5%; }
+      .footer-inner { grid-template-columns:1fr; }
+      .form-row { grid-template-columns:1fr; }
+      .process-steps { grid-template-columns:1fr; }
+      .hero-stats { flex-wrap:wrap; gap:1rem; }
+    }
+
+    /* ── MOBILE MENU ── */
+    .mobile-menu {
+      position:fixed; top:0; left:0; right:0; bottom:0; z-index:99;
+      background:var(--navy); display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:2rem;
+      transform:translateY(-100%); transition:transform .4s cubic-bezier(.4,0,.2,1);
+    }
+    .mobile-menu.open { transform:translateY(0); }
+    .mobile-menu a { color:white; text-decoration:none; font-size:1.4rem; font-weight:600; }
+    .mobile-close { position:absolute; top:1.5rem; right:5%; font-size:2rem; color:white; cursor:pointer; background:none; border:none; }
+  </style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#services" onclick="toggleMenu()">Nos Services</a>
+  <a href="#about" onclick="toggleMenu()">À Propos</a>
+  <a href="#cabinets" onclick="toggleMenu()">Nos Cabinets</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <img src="logo-agyle.png" alt="Agyle Conseils" id="navLogo" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Nos Services</a></li>
+    <li><a href="#about">À Propos</a></li>
+    <li><a href="#processus">Notre Approche</a></li>
+    <li><a href="#cabinets">Nos Cabinets</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Prendre rendez-vous</a>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg-shape s1"></div>
+  <div class="hero-bg-shape s2"></div>
+  <div class="hero-bg-shape s3"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Cabinet d'expertise comptable</div>
+    <h1>L'expertise comptable<br/>au service de votre <span>réussite</span></h1>
+    <p>Agyle Conseils accompagne les entreprises de la Haute-Loire avec rigueur, proximité et des solutions de gestion adaptées à vos ambitions.</p>
+    <div class="hero-btns">
+      <a href="#services" class="btn-primary">Découvrir nos services</a>
+      <a href="#contact" class="btn-outline">Nous contacter</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">2</div>
+        <div class="lbl">Cabinets</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">100%</div>
+        <div class="lbl">Dédié PME</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">360°</div>
+        <div class="lbl">Accompagnement</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="background:var(--off); padding:6rem 5%;">
+  <div style="text-align:center; max-width:1200px; margin:0 auto;">
+    <div class="section-tag reveal">Nos expertises</div>
+    <h2 class="section-title reveal">Des services comptables <span>complets</span></h2>
+    <p class="section-sub reveal">De la tenue courante à la mise en place d'outils de pilotage, nous couvrons l'ensemble de vos besoins.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">📊</div>
+      <h3>Gestion comptable des entreprises</h3>
+      <p>Tenue rigoureuse de votre comptabilité, saisie des pièces, lettrage et rapprochements bancaires pour une vision financière fiable et à jour.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🔍</div>
+      <h3>Révision comptable</h3>
+      <p>Contrôle et vérification approfondie de vos comptes afin de garantir leur sincérité, leur régularité et leur conformité aux normes en vigueur.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📋</div>
+      <h3>Établissement des comptes annuels</h3>
+      <p>Bilan, compte de résultat et annexes établis avec précision pour refléter fidèlement la situation économique et patrimoniale de votre entreprise.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🏛️</div>
+      <h3>Déclarations fiscales</h3>
+      <p>Gestion de l'ensemble de vos obligations fiscales : TVA, IS, IR, CFE… Nous optimisons votre charge fiscale dans le respect strict de la réglementation.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🤝</div>
+      <h3>Suivi de portefeuille clients</h3>
+      <p>Un interlocuteur dédié suit votre dossier tout au long de l'année. Réactivité, disponibilité et conseil personnalisé pour chaque client.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">⚙️</div>
+      <h3>Outils de gestion & pilotage</h3>
+      <p>Mise en place de tableaux de bord, indicateurs clés et outils de gestion prévisionnelle pour piloter votre activité avec clarté et anticiper l'avenir.</p>
+      <a href="#contact" class="service-link">En savoir plus →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-card-main">
+        <p class="quote">"Notre mission est de vous libérer des contraintes comptables et fiscales pour que vous puissiez vous concentrer pleinement sur le développement de votre activité."</p>
+        <p class="author">— L'équipe Agyle Conseils</p>
+      </div>
+      <div class="about-card-float">
+        <div class="big">+10 ans</div>
+        <div class="small">d'expertise locale</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="section-tag">Notre ADN</div>
+      <h2 class="section-title">Un cabinet <span>humain</span> et engagé</h2>
+      <p class="section-sub">Basés en Haute-Loire, nous connaissons le tissu économique local et nous investissons dans la durée aux côtés de nos clients.</p>
+      <div class="about-values">
+        <div class="value-item">
+          <div class="value-icon">🎯</div>
+          <div>
+            <h4>Proximité & réactivité</h4>
+            <p>Deux cabinets au cœur de la Haute-Loire, pour être toujours proches de vous et répondre rapidement à vos questions.</p>
+          </div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon">🔒</div>
+          <div>
+            <h4>Rigueur & confidentialité</h4>
+            <p>Vos données financières sont traitées avec la plus grande rigueur et dans le respect absolu de la confidentialité.</p>
+          </div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon">💡</div>
+          <div>
+            <h4>Conseil proactif</h4>
+            <p>Nous anticipons vos enjeux et vous proposons des solutions avant que les problèmes ne surgissent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="processus">
+  <div style="text-align:center; max-width:1100px; margin:0 auto;">
+    <div class="section-tag reveal">Notre méthode</div>
+    <h2 class="section-title reveal">Un accompagnement <span style="color:var(--gold)">structuré</span></h2>
+    <p class="section-sub reveal" style="margin:0 auto;">Quatre étapes claires pour une collaboration fluide et efficace.</p>
+    <div class="process-steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h4>Prise de contact</h4>
+        <p>Échange initial pour comprendre votre activité, vos enjeux et vos attentes.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h4>Diagnostic</h4>
+        <p>Analyse de votre situation comptable, fiscale et organisationnelle.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h4>Proposition sur mesure</h4>
+        <p>Une lettre de mission claire et une offre adaptée à vos besoins réels.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <h4>Suivi continu</h4>
+        <p>Un accompagnement annuel avec des points réguliers et un accès à vos données.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why">
+  <div style="text-align:center; max-width:1100px; margin:0 auto;">
+    <div class="section-tag reveal">Pourquoi nous choisir</div>
+    <h2 class="section-title reveal">Les atouts <span>Agyle Conseils</span></h2>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-icon">🏔️</div>
+        <h4>Ancrage local</h4>
+        <p>Une connaissance fine du bassin économique de la Haute-Loire pour un conseil vraiment contextualisé.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">📱</div>
+        <h4>Digitalisation</h4>
+        <p>Outils numériques modernes, espace client en ligne et transmission sécurisée de vos documents.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">🧭</div>
+        <h4>Conseil à 360°</h4>
+        <p>Au-delà de la comptabilité, nous vous guidons sur la stratégie, la fiscalité et la gestion.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">⚡</div>
+        <h4>Réactivité garantie</h4>
+        <p>Réponse rapide à toutes vos demandes, avec un interlocuteur dédié qui connaît votre dossier.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CABINETS -->
+<section id="cabinets" style="padding:6rem 5%;">
+  <div style="text-align:center; max-width:1200px; margin:0 auto;">
+    <div class="section-tag reveal">Implantation</div>
+    <h2 class="section-title reveal">Nos deux <span>cabinets</span></h2>
+    <p class="section-sub reveal">Deux adresses en Haute-Loire pour être au plus près de vous.</p>
+  </div>
+  <div class="locations-grid reveal">
+    <div class="location-card">
+      <div class="location-top">
+        <div class="location-pin">📍</div>
+        <h3>Saint-Germain-Laprade</h3>
+        <span>Cabinet principal</span>
+      </div>
+      <div class="location-body">
+        <div class="location-info">
+          <div class="loc-row">
+            <span class="icon">🏢</span>
+            <span>Cabinet Agyle Conseils<br/>Saint-Germain-Laprade (43)</span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">📞</span>
+            <span><a href="tel:+33400000000" style="color:var(--gold);">Nous appeler</a></span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">✉️</span>
+            <span><a href="mailto:contact@agyle-conseils.fr" style="color:var(--gold);">contact@agyle-conseils.fr</a></span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">🕐</span>
+            <span>Lun – Ven : 8h30 – 17h30</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="location-card">
+      <div class="location-top">
+        <div class="location-pin">📍</div>
+        <h3>Yssingeaux</h3>
+        <span>Cabinet secondaire</span>
+      </div>
+      <div class="location-body">
+        <div class="location-info">
+          <div class="loc-row">
+            <span class="icon">🏢</span>
+            <span>Cabinet Agyle Conseils<br/>Yssingeaux (43)</span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">📞</span>
+            <span><a href="tel:+33400000000" style="color:var(--gold);">Nous appeler</a></span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">✉️</span>
+            <span><a href="mailto:contact@agyle-conseils.fr" style="color:var(--gold);">contact@agyle-conseils.fr</a></span>
+          </div>
+          <div class="loc-row">
+            <span class="icon">🕐</span>
+            <span>Lun – Ven : 8h30 – 17h30</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Prêt à simplifier votre comptabilité ?</h2>
+  <p>Contactez-nous pour un premier échange gratuit et sans engagement. Nous étudions votre situation et vous proposons la formule la plus adaptée.</p>
+  <a href="#contact" class="btn-white">Demander un rendez-vous gratuit</a>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" style="padding:6rem 5%;">
+  <div style="text-align:center; max-width:1100px; margin:0 auto 3rem;">
+    <div class="section-tag reveal">Contact</div>
+    <h2 class="section-title reveal">Parlons de votre <span>projet</span></h2>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-form-wrap reveal">
+      <h3>Envoyer un message</h3>
+      <form onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prénom *</label>
+            <input type="text" placeholder="Jean" required />
+          </div>
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" placeholder="Dupont" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" placeholder="jean.dupont@entreprise.fr" required />
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="tel" placeholder="06 00 00 00 00" />
+        </div>
+        <div class="form-group">
+          <label>Cabinet souhaité</label>
+          <select>
+            <option>Saint-Germain-Laprade</option>
+            <option>Yssingeaux</option>
+            <option>Peu importe</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Votre message *</label>
+          <textarea placeholder="Décrivez votre besoin ou votre question…" required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Envoyer le message ✉️</button>
+      </form>
+    </div>
+    <div class="contact-info reveal">
+      <h3>Nos coordonnées</h3>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="c-icon">📍</div>
+          <div>
+            <h4>Saint-Germain-Laprade</h4>
+            <p>Haute-Loire (43)<br/>Accessible depuis Le Puy-en-Velay</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon">📍</div>
+          <div>
+            <h4>Yssingeaux</h4>
+            <p>Haute-Loire (43)<br/>Au cœur du bassin yssingelais</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon">✉️</div>
+          <div>
+            <h4>Email</h4>
+            <p><a href="mailto:contact@agyle-conseils.fr">contact@agyle-conseils.fr</a></p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon">🕐</div>
+          <div>
+            <h4>Horaires</h4>
+            <p>Lundi – Vendredi<br/>8h30 – 12h00 / 13h30 – 17h30</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="logo-agyle.png" alt="Agyle Conseils" id="footerLogo" />
+      <p>Cabinet d'expertise comptable en Haute-Loire. Nous accompagnons les entreprises avec rigueur, proximité et innovation.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Services</h5>
+      <ul>
+        <li><a href="#services">Gestion comptable</a></li>
+        <li><a href="#services">Révision comptable</a></li>
+        <li><a href="#services">Comptes annuels</a></li>
+        <li><a href="#services">Déclarations fiscales</a></li>
+        <li><a href="#services">Outils de gestion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Cabinet</h5>
+      <ul>
+        <li><a href="#about">À propos</a></li>
+        <li><a href="#cabinets">Saint-Germain-Laprade</a></li>
+        <li><a href="#cabinets">Yssingeaux</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Agyle Conseils – Tous droits réservés · Mention légales · Politique de confidentialité</p>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Mobile menu
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Logo fallback – inline SVG if image doesn't load
+  ['navLogo','footerLogo'].forEach(id => {
+    const img = document.getElementById(id);
+    if (img) img.onerror = function() {
+      const span = document.createElement('span');
+      span.style.cssText = 'font-size:1.4rem;font-weight:800;color:white;letter-spacing:.02em;font-family:Inter,sans-serif';
+      span.innerHTML = 'AGYLE <span style="color:#C8921A">CONSEILS</span>';
+      this.parentNode.replaceChild(span, this);
+    };
+  });
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.btn-submit');
+    btn.textContent = '✅ Message envoyé !';
+    btn.style.background = '#16a34a';
+    setTimeout(() => { btn.textContent = 'Envoyer le message ✉️'; btn.style.background = ''; }, 3000);
+  }
+
+  // Counter animation
+  function animateCounters() {
+    document.querySelectorAll('.hero-stat .num').forEach(el => {
+      const target = el.textContent;
+      if (!isNaN(parseInt(target))) {
+        let start = 0, end = parseInt(target), duration = 1200;
+        const suffix = target.replace(/[0-9]/g,'');
+        const step = end / (duration / 16);
+        const timer = setInterval(() => {
+          start = Math.min(start + step, end);
+          el.textContent = Math.floor(start) + suffix;
+          if (start >= end) clearInterval(timer);
+        }, 16);
+      }
+    });
+  }
+  setTimeout(animateCounters, 600);
+</script>
+</body>
+</html>
